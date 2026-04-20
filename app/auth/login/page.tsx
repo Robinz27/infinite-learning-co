@@ -9,6 +9,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { GraduationCap } from "lucide-react"
+import { ThemeToggle } from "@/components/theme-toggle"
 
 export default function Page() {
   const [email, setEmail] = useState("")
@@ -36,7 +37,10 @@ export default function Page() {
   }
 
   return (
-    <div className="flex min-h-svh w-full items-center justify-center bg-muted/30 p-6 md:p-10">
+    <div className="relative flex min-h-svh w-full items-center justify-center bg-muted/30 p-6 md:p-10">
+      <div className="absolute right-4 top-4">
+        <ThemeToggle />
+      </div>
       <div className="w-full max-w-sm">
         <div className="mb-8 flex flex-col items-center gap-2 text-center">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary text-primary-foreground">

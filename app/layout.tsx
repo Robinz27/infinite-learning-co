@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { IBM_Plex_Sans_Thai, JetBrains_Mono } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
+import { ThemeProvider } from "@/components/theme-provider"
 import "./globals.css"
 
 const sans = IBM_Plex_Sans_Thai({
@@ -26,9 +27,11 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="th" className={`${sans.variable} ${mono.variable} bg-background`}>
+    <html lang="th" suppressHydrationWarning className={`${sans.variable} ${mono.variable} bg-background`}>
       <body className="font-sans antialiased">
-        {children}
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem storageKey="learnly-theme">
+          {children}
+        </ThemeProvider>
         {process.env.NODE_ENV === "production" && <Analytics />}
       </body>
     </html>

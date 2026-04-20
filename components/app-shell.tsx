@@ -16,6 +16,7 @@ import {
   LogOut,
 } from "lucide-react"
 import { signOut } from "@/app/(app)/actions"
+import { ThemeToggle } from "@/components/theme-toggle"
 
 const NAV = [
   { href: "/dashboard", label: "ภาพรวม", icon: LayoutDashboard },
@@ -95,8 +96,9 @@ export function AppShell({
           <span className="hidden text-xs text-muted-foreground md:inline">· เรียนรู้ไม่ใช่แค่จำ</span>
         </Link>
 
-        <div className="ml-auto flex items-center gap-3">
+        <div className="ml-auto flex items-center gap-2">
           <span className="hidden text-sm text-muted-foreground sm:inline">สวัสดี, {userName}</span>
+          <ThemeToggle />
           <form action={signOut}>
             <Button type="submit" variant="ghost" size="sm" className="gap-2">
               <LogOut className="h-4 w-4" />
