@@ -1,36 +1,39 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import Link from "next/link"
+import { AlertTriangle } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { AuthLayout } from "@/components/auth/auth-layout"
 
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ error: string }>
+  searchParams: Promise<{ error?: string }>
 }) {
   const params = await searchParams
 
   return (
-    <div className="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
-      <div className="w-full max-w-sm">
-        <div className="flex flex-col gap-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-2xl">
-                Sorry, something went wrong.
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              {params?.error ? (
-                <p className="text-sm text-muted-foreground">
-                  Code error: {params.error}
-                </p>
-              ) : (
-                <p className="text-sm text-muted-foreground">
-                  An unspecified error occurred.
-                </p>
-              )}
-            </CardContent>
-          </Card>
-        </div>
-      </div>
-    </div>
+    <AuthLayout eyebrow="มีบางอย่างผิดพลาด" heading="ไม่สามารถดำเนินการต่อได้" subheading="ลองใหม่อีกครั้ง หรือกลับไปที่หน้าเข้าสู่ระบบ">
+      <Card>
+        <CardHeader className="items-start gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-destructive/10 text-destructive">
+            <AlertTriangle className="h-5 w-5" />
+          </div>
+          <div className="space-y-1">
+            <CardTitle className="text-xl">ขออภัย เกิดข้อผิดพลาด</CardTitle>
+            <CardDescription>
+              {params?.error ? `รหัสข้อผิดพลาด: ${params.error}` : "ไม่ทราบสาเหตุของข้อผิดพลาดนี้"}
+            </CardDescription>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <Button asChild className="w-full">
+            <Link href="/auth/login">กลับไปเข้าสู่ระบบ</Link>
+          </Button>
+          <Button asChild variant="outline" className="w-full bg-transparent">
+            <Link href="/">กลับหน้าแรก</Link>
+          </Button>
+        </CardContent>
+      </Card>
+    </AuthLayout>
   )
 }
