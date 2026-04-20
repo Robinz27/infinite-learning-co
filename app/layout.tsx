@@ -29,7 +29,6 @@ export const metadata: Metadata = {
   },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
-  generator: "v0.app",
   keywords: [
     "infinite learning co.",
     "infinite learning",
@@ -61,12 +60,20 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    type: "website",
-    locale: "th_TH",
-    url: SITE_URL,
-    siteName: SITE_NAME,
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
+    url: SITE_URL,
+    siteName: SITE_NAME,
+    images: [
+      {
+        url: "/og-image.jpg",
+        width: 1200,
+        height: 630,
+        alt: SITE_TITLE,
+      },
+    ],
+    locale: "th_TH",
+    type: "website",
   },
   twitter: {
     card: "summary_large_image",
