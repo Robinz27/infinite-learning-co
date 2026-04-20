@@ -9,6 +9,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { AuthLayout } from "@/components/auth/auth-layout"
+import { PasswordInput } from "@/components/auth/password-input"
 
 export default function Page() {
   const [email, setEmail] = useState("")
@@ -59,9 +60,8 @@ export default function Page() {
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="password">รหัสผ่าน</Label>
-                <Input
+                <PasswordInput
                   id="password"
-                  type="password"
                   placeholder="รหัสผ่านของคุณ"
                   autoComplete="current-password"
                   required
