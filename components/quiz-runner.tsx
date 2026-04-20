@@ -100,12 +100,12 @@ export function QuizRunner({
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-3 sm:flex-row">
-          <Button onClick={handleRestart} variant="default" className="gap-2">
+          <Button onClick={handleRestart} variant="default" className="w-full gap-2 sm:w-auto">
             <RotateCcw className="h-4 w-4" />
             ทำอีกครั้ง
           </Button>
           {backHref && (
-            <Button asChild variant="outline">
+            <Button asChild variant="outline" className="w-full sm:w-auto bg-transparent">
               <Link href={backHref}>{backLabel}</Link>
             </Button>
           )}
@@ -117,12 +117,16 @@ export function QuizRunner({
   return (
     <div className="flex flex-col gap-5">
       <div className="space-y-3">
-        <div className="flex items-center justify-between gap-4">
-          <div>
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0 flex-1">
             <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{title}</p>
-            {description && <p className="text-sm text-muted-foreground">{description}</p>}
+            {description && (
+              <p className="truncate text-sm text-muted-foreground sm:text-pretty sm:whitespace-normal">
+                {description}
+              </p>
+            )}
           </div>
-          <Badge variant="outline" className="tabular-nums">
+          <Badge variant="outline" className="shrink-0 tabular-nums">
             {index + 1} / {questions.length}
           </Badge>
         </div>
@@ -131,7 +135,7 @@ export function QuizRunner({
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-xl leading-snug text-pretty">{q.question}</CardTitle>
+          <CardTitle className="text-lg leading-snug text-pretty sm:text-xl">{q.question}</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-2.5">
           {q.options.map((opt, i) => {
@@ -191,13 +195,13 @@ export function QuizRunner({
             </div>
           )}
 
-          <div className="mt-3 flex justify-end gap-2">
+          <div className="mt-3 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             {!revealed ? (
-              <Button onClick={handleCheck} disabled={selected === null}>
+              <Button onClick={handleCheck} disabled={selected === null} className="w-full sm:w-auto">
                 ตรวจคำตอบ
               </Button>
             ) : (
-              <Button onClick={handleNext} className="gap-2">
+              <Button onClick={handleNext} className="w-full gap-2 sm:w-auto">
                 {isLast ? "ดูผล" : "ข้อถัดไป"}
                 <ArrowRight className="h-4 w-4" />
               </Button>

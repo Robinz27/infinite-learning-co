@@ -11,7 +11,7 @@ const FEATURES = [
     icon: PlayCircle,
     title: "วิดีโอ",
     description: "ดูวิดีโอสอนแบบเข้าใจง่าย พร้อมควิซท้ายคลิป",
-    meta: "2 วิชา · ดูได้ทุกเวลา",
+    meta: "ดูได้ทุกเวลา",
   },
   {
     href: "/articles",
@@ -49,6 +49,7 @@ export default async function DashboardPage() {
   ])
 
   const accuracy = attemptsCount && attemptsCount > 0 ? Math.round(((correctCount ?? 0) / attemptsCount) * 100) : 0
+  const subjectCount = subjects?.length ?? 0
 
   return (
     <>
@@ -59,23 +60,29 @@ export default async function DashboardPage() {
       />
 
       {/* Stats */}
-      <div className="mb-10 grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="mb-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <Card>
           <CardHeader className="pb-2">
-            <CardDescription>คำถามที่เคยทำ</CardDescription>
-            <CardTitle className="text-3xl tabular-nums">{attemptsCount ?? 0}</CardTitle>
+            <CardDescription className="text-xs sm:text-sm">คำถามที่เคยทำ</CardDescription>
+            <CardTitle className="text-2xl tabular-nums sm:text-3xl">{attemptsCount ?? 0}</CardTitle>
           </CardHeader>
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardDescription>ตอบถูก</CardDescription>
-            <CardTitle className="text-3xl tabular-nums">{correctCount ?? 0}</CardTitle>
+            <CardDescription className="text-xs sm:text-sm">ตอบถูก</CardDescription>
+            <CardTitle className="text-2xl tabular-nums sm:text-3xl">{correctCount ?? 0}</CardTitle>
           </CardHeader>
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardDescription>ความแม่นยำ</CardDescription>
-            <CardTitle className="text-3xl tabular-nums">{accuracy}%</CardTitle>
+            <CardDescription className="text-xs sm:text-sm">ความแม่นยำ</CardDescription>
+            <CardTitle className="text-2xl tabular-nums sm:text-3xl">{accuracy}%</CardTitle>
+          </CardHeader>
+        </Card>
+        <Card>
+          <CardHeader className="pb-2">
+            <CardDescription className="text-xs sm:text-sm">วิชาที่เปิด</CardDescription>
+            <CardTitle className="text-2xl tabular-nums sm:text-3xl">{subjectCount}</CardTitle>
           </CardHeader>
         </Card>
       </div>
@@ -85,7 +92,7 @@ export default async function DashboardPage() {
         <Sparkles className="h-4 w-4" />
         ฟีเจอร์การเรียน
       </div>
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
         {FEATURES.map((f) => {
           const Icon = f.icon
           return (
@@ -114,16 +121,18 @@ export default async function DashboardPage() {
 
       {/* Subjects overview */}
       <div className="mt-10">
-        <h2 className="mb-3 text-sm font-medium text-muted-foreground">วิชาที่เปิดสอน</h2>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <h2 className="mb-3 text-sm font-medium text-muted-foreground">วิชาที่เปิดสอน ({subjectCount})</h2>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {subjects?.map((s) => (
             <Card key={s.id} className="p-4">
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <p className="font-medium">{s.name}</p>
-                  <p className="text-sm text-muted-foreground">{s.description}</p>
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0 space-y-0.5">
+                  <p className="truncate font-medium">{s.name}</p>
+                  <p className="line-clamp-2 text-sm text-muted-foreground text-pretty">{s.description}</p>
                 </div>
-                <Badge variant="outline">{s.slug}</Badge>
+                <Badge variant="outline" className="shrink-0 font-normal">
+                  {s.slug}
+                </Badge>
               </div>
             </Card>
           ))}

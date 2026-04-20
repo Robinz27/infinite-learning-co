@@ -45,8 +45,8 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
                 : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
             )}
           >
-            <Icon className="h-4 w-4" />
-            {item.label}
+            <Icon className="h-4 w-4 shrink-0" />
+            <span className="truncate">{item.label}</span>
           </Link>
         )
       })}
@@ -64,18 +64,18 @@ export function AppShell({
   return (
     <div className="flex min-h-svh flex-col bg-background">
       {/* Top bar */}
-      <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b bg-background/80 px-4 backdrop-blur md:px-6">
-        <div className="flex items-center gap-2 md:hidden">
+      <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-background/80 px-3 backdrop-blur sm:gap-3 sm:px-4 md:px-6">
+        <div className="flex items-center md:hidden">
           <Sheet>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" aria-label="Open menu">
+              <Button variant="ghost" size="icon" aria-label="เปิดเมนู">
                 <Menu className="h-5 w-5" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="left" className="w-72 p-0">
+            <SheetContent side="left" className="w-[85vw] max-w-xs p-0">
               <SheetHeader className="border-b px-4 py-3 text-left">
                 <SheetTitle className="flex items-center gap-2 text-base">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground">
                     <GraduationCap className="h-4 w-4" />
                   </span>
                   Learnly
@@ -88,21 +88,24 @@ export function AppShell({
           </Sheet>
         </div>
 
-        <Link href="/dashboard" className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
+        <Link href="/dashboard" className="flex min-w-0 items-center gap-2">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground">
             <GraduationCap className="h-4 w-4" />
           </span>
-          <span className="text-sm font-semibold">Learnly</span>
-          <span className="hidden text-xs text-muted-foreground md:inline">· เรียนรู้ไม่ใช่แค่จำ</span>
+          <span className="truncate text-sm font-semibold">Learnly</span>
+          <span className="hidden truncate text-xs text-muted-foreground lg:inline">· เรียนรู้ไม่ใช่แค่จำ</span>
         </Link>
 
-        <div className="ml-auto flex items-center gap-2">
-          <span className="hidden text-sm text-muted-foreground sm:inline">สวัสดี, {userName}</span>
+        <div className="ml-auto flex items-center gap-1 sm:gap-2">
+          <span className="hidden max-w-[14rem] truncate text-sm text-muted-foreground md:inline">
+            สวัสดี, {userName}
+          </span>
           <ThemeToggle />
           <form action={signOut}>
-            <Button type="submit" variant="ghost" size="sm" className="gap-2">
+            <Button type="submit" variant="ghost" size="sm" className="gap-2 px-2 sm:px-3">
               <LogOut className="h-4 w-4" />
               <span className="hidden sm:inline">ออกจากระบบ</span>
+              <span className="sr-only sm:hidden">ออกจากระบบ</span>
             </Button>
           </form>
         </div>
@@ -110,14 +113,16 @@ export function AppShell({
 
       <div className="flex flex-1">
         {/* Sidebar */}
-        <aside className="hidden w-60 shrink-0 border-r px-4 py-6 md:block">
-          <div className="mb-3 px-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">เมนู</div>
-          <NavLinks />
+        <aside className="hidden shrink-0 border-r px-3 py-6 md:block md:w-56 lg:w-60 lg:px-4">
+          <div className="sticky top-20">
+            <div className="mb-3 px-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">เมนู</div>
+            <NavLinks />
+          </div>
         </aside>
 
         {/* Main */}
         <main className="min-w-0 flex-1">
-          <div className="mx-auto w-full max-w-5xl px-4 py-6 md:px-8 md:py-10">{children}</div>
+          <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 md:px-8 md:py-10 xl:max-w-7xl">{children}</div>
         </main>
       </div>
     </div>

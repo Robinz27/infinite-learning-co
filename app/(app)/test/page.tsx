@@ -21,7 +21,7 @@ export default async function TestIndexPage() {
         title="วัดผลด้วยข้อยากขึ้น"
         description="คำถามระดับสูงกว่าแบบฝึกหัด ใช้วัดความเข้าใจจริง"
       />
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
         {subjects?.map((s) => (
           <Link key={s.id} href={`/test/${s.slug}`} className="group">
             <Card className="h-full transition-colors group-hover:border-foreground/20">

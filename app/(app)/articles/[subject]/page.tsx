@@ -35,19 +35,20 @@ export default async function ArticlesBySubjectPage({
           return (
             <Link key={a.id} href={`/articles/${subject}/${a.id}`} className="group">
               <Card className="transition-colors group-hover:border-foreground/20">
-                <CardHeader className="flex flex-row items-start gap-4">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-md border bg-muted/40">
+                <CardHeader className="flex flex-row items-start gap-3 sm:gap-4">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border bg-muted/40">
                     <BookOpen className="h-5 w-5" />
                   </div>
-                  <div className="flex-1">
-                    <CardTitle className="text-base">
+                  <div className="min-w-0 flex-1">
+                    <CardTitle className="text-base text-pretty">
                       <span className="text-muted-foreground">{String(i + 1).padStart(2, "0")}.</span> {a.title}
                     </CardTitle>
                     {a.description && (
                       <CardDescription className="mt-1 text-pretty">{a.description}</CardDescription>
                     )}
+                    <div className="mt-2 text-xs text-muted-foreground sm:hidden">{slideCount} สไลด์</div>
                   </div>
-                  <div className="hidden text-xs text-muted-foreground sm:block">{slideCount} สไลด์</div>
+                  <div className="hidden shrink-0 text-xs text-muted-foreground sm:block">{slideCount} สไลด์</div>
                 </CardHeader>
               </Card>
             </Link>

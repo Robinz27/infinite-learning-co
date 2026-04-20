@@ -34,20 +34,26 @@ export default async function VideosBySubjectPage({
         {videos?.map((v, i) => (
           <Link key={v.id} href={`/videos/${subject}/${v.id}`} className="group">
             <Card className="transition-colors group-hover:border-foreground/20">
-              <CardHeader className="flex flex-row items-start gap-4">
-                <div className="flex h-10 w-10 items-center justify-center rounded-md border bg-muted/40">
+              <CardHeader className="flex flex-row items-start gap-3 sm:gap-4">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border bg-muted/40">
                   <PlayCircle className="h-5 w-5" />
                 </div>
-                <div className="flex-1">
-                  <CardTitle className="text-base">
+                <div className="min-w-0 flex-1">
+                  <CardTitle className="text-base text-pretty">
                     <span className="text-muted-foreground">{String(i + 1).padStart(2, "0")}.</span> {v.title}
                   </CardTitle>
                   {v.description && (
                     <CardDescription className="mt-1 text-pretty">{v.description}</CardDescription>
                   )}
+                  {v.duration && (
+                    <div className="mt-2 flex items-center gap-1 text-xs text-muted-foreground sm:hidden">
+                      <Clock className="h-3.5 w-3.5" />
+                      {v.duration}
+                    </div>
+                  )}
                 </div>
                 {v.duration && (
-                  <div className="hidden items-center gap-1 text-xs text-muted-foreground sm:flex">
+                  <div className="hidden shrink-0 items-center gap-1 text-xs text-muted-foreground sm:flex">
                     <Clock className="h-3.5 w-3.5" />
                     {v.duration}
                   </div>

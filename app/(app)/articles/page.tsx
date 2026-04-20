@@ -17,7 +17,7 @@ export default async function ArticlesIndexPage() {
   return (
     <>
       <PageHeader eyebrow="บทความ" title="อ่านทีละสไลด์ — ย่อยง่าย" description="เลือกวิชาที่ต้องการเริ่มอ่าน" />
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
         {subjects?.map((s) => (
           <Link key={s.id} href={`/articles/${s.slug}`} className="group">
             <Card className="h-full transition-colors group-hover:border-foreground/20">

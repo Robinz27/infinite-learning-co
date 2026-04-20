@@ -52,21 +52,28 @@ export function SlideReader({
       <Progress value={progress} className="h-1.5" />
 
       <Card>
-        <CardContent className="min-h-[260px] p-6 md:p-10">
-          <div className="mx-auto max-w-2xl space-y-4">
-            <h2 className="text-balance text-xl font-semibold tracking-tight md:text-2xl">{slide.title}</h2>
-            <p className="leading-relaxed text-muted-foreground text-pretty md:text-base">{slide.body}</p>
+        <CardContent className="min-h-[220px] p-5 sm:min-h-[260px] sm:p-8 md:p-10">
+          <div className="mx-auto max-w-2xl space-y-3 sm:space-y-4">
+            <h2 className="text-balance text-lg font-semibold tracking-tight sm:text-xl md:text-2xl">
+              {slide.title}
+            </h2>
+            <p className="text-sm leading-relaxed text-muted-foreground text-pretty sm:text-base">{slide.body}</p>
           </div>
         </CardContent>
       </Card>
 
-      <div className="flex items-center justify-between gap-3">
-        <Button variant="outline" onClick={() => setI((v) => Math.max(0, v - 1))} disabled={i === 0} className="gap-2">
+      <div className="flex items-center justify-between gap-2 sm:gap-3">
+        <Button
+          variant="outline"
+          onClick={() => setI((v) => Math.max(0, v - 1))}
+          disabled={i === 0}
+          className="gap-1.5 bg-transparent sm:gap-2"
+        >
           <ArrowLeft className="h-4 w-4" />
           ก่อนหน้า
         </Button>
         {!isLast ? (
-          <Button onClick={() => setI((v) => v + 1)} className="gap-2">
+          <Button onClick={() => setI((v) => v + 1)} className="gap-1.5 sm:gap-2">
             ถัดไป
             <ArrowRight className="h-4 w-4" />
           </Button>
@@ -76,7 +83,7 @@ export function SlideReader({
               setDone(true)
               onFinish?.()
             }}
-            className="gap-2"
+            className="gap-1.5 sm:gap-2"
           >
             อ่านจบ
             <CheckCircle2 className="h-4 w-4" />

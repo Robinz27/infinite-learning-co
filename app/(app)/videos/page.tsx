@@ -17,7 +17,7 @@ export default async function VideosIndexPage() {
   return (
     <>
       <PageHeader eyebrow="วิดีโอ" title="เลือกวิชาที่ต้องการเรียน" description="เลือกวิชาเพื่อดูรายการวิดีโอสอน" />
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
         {subjects?.map((s) => (
           <Link key={s.id} href={`/videos/${s.slug}`} className="group">
             <Card className="h-full transition-colors group-hover:border-foreground/20">
