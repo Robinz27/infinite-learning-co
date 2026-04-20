@@ -1,5 +1,10 @@
 import { streamText, convertToModelMessages, type UIMessage } from "ai"
+import { createGoogleGenerativeAI } from "@ai-sdk/google"
 import { createClient } from "@/lib/supabase/server"
+
+const google = createGoogleGenerativeAI({
+  apiKey: process.env.GOOGLE_GENERATIVE_AI_API_KEY,
+})
 
 export const maxDuration = 30
 
@@ -51,7 +56,7 @@ export async function POST(req: Request) {
     .join("\n\n")
 
   const result = streamText({
-    model: "openai/gpt-5-mini",
+    model: google("gemini-flash-latest"),
     system,
     messages: await convertToModelMessages(messages),
   })
