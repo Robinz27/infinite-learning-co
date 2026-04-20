@@ -76,7 +76,7 @@ export function AdminShell({ children, userName }: { children: React.ReactNode; 
                   <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-foreground text-background">
                     <Shield className="h-4 w-4" />
                   </span>
-                  Learnly Admin
+                  <span className="truncate">infinite learning co. · Admin</span>
                 </SheetTitle>
               </SheetHeader>
               <div className="p-3">
@@ -91,7 +91,7 @@ export function AdminShell({ children, userName }: { children: React.ReactNode; 
             <Shield className="h-4 w-4" />
           </span>
           <span className="truncate text-sm font-semibold">Admin</span>
-          <span className="hidden truncate text-xs text-muted-foreground lg:inline">· Learnly</span>
+          <span className="hidden truncate text-xs text-muted-foreground lg:inline">· infinite learning co.</span>
         </Link>
 
         <div className="ml-auto flex items-center gap-1 sm:gap-2">

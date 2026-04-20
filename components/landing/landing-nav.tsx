@@ -11,7 +11,7 @@ export function LandingNav({ authed }: { authed: boolean }) {
           <span className="flex h-7 w-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
             <GraduationCap className="h-4 w-4" />
           </span>
-          <span className="text-base">Learnly</span>
+          <span className="truncate text-base">infinite learning co.</span>
         </Link>
 
         <nav className="ml-6 hidden items-center gap-5 text-sm text-muted-foreground md:flex">

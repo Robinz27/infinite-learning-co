@@ -17,7 +17,7 @@ export function Hero({ authed }: { authed: boolean }) {
         </h1>
 
         <p className="mt-5 max-w-2xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
-          Learnly คือแพลตฟอร์มเรียนรู้ที่รวม วิดีโอ บทความ แบบฝึกหัด และแบบทดสอบ
+          infinite learning co. คือแพลตฟอร์มเรียนรู้ที่รวม วิดีโอ บทความ แบบฝึกหัด และแบบทดสอบ
           พร้อม AI Tutor ช่วยอธิบายทุกข้อที่คุณสงสัย ไม่ใช่แค่บอกว่าถูกหรือผิด
         </p>
 

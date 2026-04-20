@@ -88,7 +88,7 @@ export function AppShell({
                   <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground">
                     <GraduationCap className="h-4 w-4" />
                   </span>
-                  Learnly
+                  <span className="truncate">infinite learning co.</span>
                 </SheetTitle>
               </SheetHeader>
               <div className="p-3">
@@ -102,8 +102,8 @@ export function AppShell({
           <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground">
             <GraduationCap className="h-4 w-4" />
           </span>
-          <span className="truncate text-sm font-semibold">Learnly</span>
-          <span className="hidden truncate text-xs text-muted-foreground lg:inline">· เรียนรู้ไม่ใช่แค่จำ</span>
+          <span className="truncate text-sm font-semibold">infinite learning co.</span>
+          <span className="hidden truncate text-xs text-muted-foreground xl:inline">· เรียนรู้ไม่ใช่แค่จำ</span>
         </Link>
 
         <div className="ml-auto flex items-center gap-1 sm:gap-2">

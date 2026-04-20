@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next"
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://learnly.app"
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://infinitelearning.co"
 
 export default function robots(): MetadataRoute.Robots {
   return {

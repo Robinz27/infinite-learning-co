@@ -10,7 +10,7 @@ export function LandingFooter() {
             <GraduationCap className="h-4 w-4" />
           </span>
           <div>
-            <p className="text-sm font-semibold tracking-tight">Learnly</p>
+            <p className="text-sm font-semibold tracking-tight">infinite learning co.</p>
             <p className="text-xs text-muted-foreground">เรียนรู้ไม่ใช่แค่จำ พร้อมคำอธิบายทุกข้อ</p>
           </div>
         </div>
@@ -33,7 +33,7 @@ export function LandingFooter() {
           </Link>
         </nav>
 
-        <p className="text-xs text-muted-foreground">© {new Date().getFullYear()} Learnly</p>
+        <p className="text-xs text-muted-foreground">© {new Date().getFullYear()} infinite learning co.</p>
       </div>
     </footer>
   )

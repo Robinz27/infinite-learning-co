@@ -8,17 +8,17 @@ import { HowItWorks } from "@/components/landing/how-it-works"
 import { CTA } from "@/components/landing/cta"
 import { LandingFooter } from "@/components/landing/landing-footer"
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://learnly.app"
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://infinitelearning.co"
 
 export const metadata: Metadata = {
-  title: "Learnly — เรียนรู้ไม่ใช่แค่จำ พร้อมคำอธิบายทุกข้อ",
+  title: "infinite learning co. — เรียนรู้ไม่ใช่แค่จำ พร้อมคำอธิบายทุกข้อ",
   description:
     "แพลตฟอร์มเรียนรู้แบบโต้ตอบ มีวิดีโอ บทความ แบบฝึกหัด แบบทดสอบ และ AI Tutor ช่วยอธิบายทุกคำตอบ รองรับคณิตศาสตร์ เขียนโค้ด ฟิสิกส์ ชีววิทยา และภาษาอังกฤษ",
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     url: SITE_URL,
-    title: "Learnly — เรียนรู้ไม่ใช่แค่จำ พร้อมคำอธิบายทุกข้อ",
+    title: "infinite learning co. — เรียนรู้ไม่ใช่แค่จำ พร้อมคำอธิบายทุกข้อ",
     description:
       "แพลตฟอร์มเรียนรู้แบบโต้ตอบ พร้อมคำอธิบายทุกข้อและ AI Tutor รองรับ 5 วิชาหลัก",
   },
@@ -35,7 +35,7 @@ export default async function LandingPage() {
     {
       "@context": "https://schema.org",
       "@type": "WebSite",
-      name: "Learnly",
+      name: "infinite learning co.",
       url: SITE_URL,
       inLanguage: "th-TH",
       potentialAction: {
@@ -47,7 +47,7 @@ export default async function LandingPage() {
     {
       "@context": "https://schema.org",
       "@type": "EducationalOrganization",
-      name: "Learnly",
+      name: "infinite learning co.",
       url: SITE_URL,
       description:
         "แพลตฟอร์มเรียนรู้แบบโต้ตอบ มีวิดีโอ บทความ แบบฝึกหัด และแบบทดสอบ พร้อมคำอธิบายทุกข้อ",

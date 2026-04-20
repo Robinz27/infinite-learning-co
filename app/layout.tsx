@@ -15,9 +15,9 @@ const mono = JetBrains_Mono({
   variable: "--font-jetbrains",
 })
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://learnly.app"
-const SITE_NAME = "Learnly"
-const SITE_TITLE = "Learnly — เรียนรู้ไม่ใช่แค่จำ พร้อมคำอธิบายทุกข้อ"
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://infinitelearning.co"
+const SITE_NAME = "infinite learning co."
+const SITE_TITLE = "infinite learning co. — เรียนรู้ไม่ใช่แค่จำ พร้อมคำอธิบายทุกข้อ"
 const SITE_DESCRIPTION =
   "แพลตฟอร์มเรียนรู้แบบโต้ตอบ มีวิดีโอ บทความ แบบฝึกหัด แบบทดสอบ และ AI Tutor ช่วยอธิบายทุกคำตอบ รองรับคณิตศาสตร์ เขียนโค้ด ฟิสิกส์ ชีววิทยา และภาษาอังกฤษ"
 
@@ -31,7 +31,8 @@ export const metadata: Metadata = {
   applicationName: SITE_NAME,
   generator: "v0.app",
   keywords: [
-    "Learnly",
+    "infinite learning co.",
+    "infinite learning",
     "เรียนออนไลน์",
     "แพลตฟอร์มเรียนรู้",
     "ควิซ",
@@ -101,7 +102,7 @@ export default function RootLayout({
   return (
     <html lang="th" suppressHydrationWarning className={`${sans.variable} ${mono.variable} bg-background`}>
       <body className="font-sans antialiased">
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem storageKey="learnly-theme">
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem storageKey="ilc-theme">
           {children}
         </ThemeProvider>
         {process.env.NODE_ENV === "production" && <Analytics />}

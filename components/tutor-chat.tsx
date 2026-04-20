@@ -80,8 +80,8 @@ export function TutorChat({
             <Sparkles className="h-4 w-4" />
           </div>
           <div className="min-w-0">
-            <p className="text-sm font-medium">Learnly Tutor</p>
-            <p className="text-xs text-muted-foreground">ติวเตอร์ AI พร้อมตอบคำถามของคุณ</p>
+            <p className="text-sm font-medium">AI Tutor</p>
+            <p className="text-xs text-muted-foreground">ติวเตอร์ AI จาก infinite learning co.</p>
           </div>
         </div>
         {messages.length > 0 && (

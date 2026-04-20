@@ -6,7 +6,7 @@ export default function TutorPage() {
     <div className="space-y-6">
       <PageHeader
         eyebrow="AI Tutor"
-        title="ถาม Learnly Tutor"
+        title="ถาม AI Tutor"
         description="ติวเตอร์ AI ที่ตอบได้ทุกเวลา — ขออธิบายเพิ่ม ขอโจทย์ฝึก หรือช่วยตีความเฉลย"
       />
       <TutorChat
