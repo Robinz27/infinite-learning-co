@@ -9,8 +9,17 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   } = await supabase.auth.getUser()
   if (!user) redirect("/auth/login")
 
-  const { data: profile } = await supabase.from("profiles").select("display_name").eq("id", user.id).maybeSingle()
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("display_name, is_admin")
+    .eq("id", user.id)
+    .maybeSingle()
   const userName = profile?.display_name ?? user.email?.split("@")[0] ?? "ผู้ใช้"
+  const isAdmin = profile?.is_admin ?? false
 
-  return <AppShell userName={userName}>{children}</AppShell>
+  return (
+    <AppShell userName={userName} isAdmin={isAdmin}>
+      {children}
+    </AppShell>
+  )
 }

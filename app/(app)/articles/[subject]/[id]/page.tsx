@@ -28,6 +28,9 @@ export default async function ArticleDetailPage({
     .order("difficulty")
 
   const slides = (Array.isArray(article.slides) ? article.slides : []) as ArticleSlide[]
+  const safeQuestions = (Array.isArray(questions) ? questions : []).filter(
+    (q) => Array.isArray(q.options) && q.options.length >= 2,
+  ) as Question[]
 
   return (
     <>
@@ -49,7 +52,7 @@ export default async function ArticleDetailPage({
         <SlideReader slides={slides} />
       </div>
 
-      {questions && questions.length > 0 && (
+      {safeQuestions.length > 0 && (
         <div>
           <div className="mb-4">
             <h2 className="text-lg font-semibold">ควิซท้ายบทความ</h2>
@@ -58,7 +61,7 @@ export default async function ArticleDetailPage({
           <QuizRunner
             title="ควิซบทความ"
             description={article.title}
-            questions={questions as Question[]}
+            questions={safeQuestions}
             backHref={`/articles/${subject}`}
             backLabel="กลับไปยังรายการบทความ"
           />

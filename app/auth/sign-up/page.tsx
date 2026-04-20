@@ -101,6 +101,9 @@ export default function Page() {
                   <Input
                     id="password"
                     type="password"
+                    placeholder="อย่างน้อย 6 ตัวอักษร"
+                    autoComplete="new-password"
+                    minLength={6}
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
@@ -111,6 +114,9 @@ export default function Page() {
                   <Input
                     id="repeat-password"
                     type="password"
+                    placeholder="พิมพ์รหัสผ่านอีกครั้ง"
+                    autoComplete="new-password"
+                    minLength={6}
                     required
                     value={repeatPassword}
                     onChange={(e) => setRepeatPassword(e.target.value)}

@@ -41,10 +41,14 @@ export default async function DashboardPage() {
   const {
     data: { user },
   } = await supabase.auth.getUser()
+  if (!user) {
+    // Layout already enforces auth but keep this guard so TS knows user is defined.
+    return null
+  }
 
   const [{ count: attemptsCount }, { count: correctCount }, { data: subjects }] = await Promise.all([
-    supabase.from("attempts").select("*", { count: "exact", head: true }).eq("user_id", user!.id),
-    supabase.from("attempts").select("*", { count: "exact", head: true }).eq("user_id", user!.id).eq("is_correct", true),
+    supabase.from("attempts").select("*", { count: "exact", head: true }).eq("user_id", user.id),
+    supabase.from("attempts").select("*", { count: "exact", head: true }).eq("user_id", user.id).eq("is_correct", true),
     supabase.from("subjects").select("*").order("order_index"),
   ])
 

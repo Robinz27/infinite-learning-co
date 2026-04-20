@@ -27,6 +27,10 @@ export default async function VideoDetailPage({
     .eq("kind", "quiz")
     .order("difficulty")
 
+  const safeQuestions = (Array.isArray(questions) ? questions : []).filter(
+    (q) => Array.isArray(q.options) && q.options.length >= 2,
+  ) as Question[]
+
   return (
     <>
       <Button asChild variant="ghost" size="sm" className="mb-4 -ml-2 gap-1.5">
@@ -61,7 +65,7 @@ export default async function VideoDetailPage({
         </div>
       </Card>
 
-      {questions && questions.length > 0 ? (
+      {safeQuestions.length > 0 ? (
         <div>
           <div className="mb-4">
             <h2 className="text-lg font-semibold">ควิซท้ายคลิป</h2>
@@ -70,7 +74,7 @@ export default async function VideoDetailPage({
           <QuizRunner
             title="ควิซวิดีโอ"
             description={video.title}
-            questions={questions as Question[]}
+            questions={safeQuestions}
             backHref={`/videos/${subject}`}
             backLabel="กลับไปยังรายการวิดีโอ"
           />

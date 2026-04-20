@@ -1,5 +1,6 @@
 "use client"
 
+import { useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
@@ -14,6 +15,9 @@ import {
   FileCheck2,
   Menu,
   LogOut,
+  History,
+  Sparkles,
+  Shield,
 } from "lucide-react"
 import { signOut } from "@/app/(app)/actions"
 import { ThemeToggle } from "@/components/theme-toggle"
@@ -24,13 +28,16 @@ const NAV = [
   { href: "/articles", label: "บทความ", icon: BookOpen },
   { href: "/exercises", label: "แบบฝึกหัด", icon: Dumbbell },
   { href: "/test", label: "แบบทดสอบ", icon: FileCheck2 },
+  { href: "/history", label: "ประวัติ", icon: History },
+  { href: "/tutor", label: "ถาม AI", icon: Sparkles },
 ]
 
-function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
+function NavLinks({ onNavigate, isAdmin }: { onNavigate?: () => void; isAdmin?: boolean }) {
   const pathname = usePathname()
+  const items = isAdmin ? [...NAV, { href: "/admin", label: "หลังบ้าน", icon: Shield }] : NAV
   return (
     <nav className="flex flex-col gap-1">
-      {NAV.map((item) => {
+      {items.map((item) => {
         const Icon = item.icon
         const active = pathname === item.href || pathname.startsWith(item.href + "/")
         return (
@@ -57,16 +64,19 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
 export function AppShell({
   children,
   userName,
+  isAdmin = false,
 }: {
   children: React.ReactNode
   userName: string
+  isAdmin?: boolean
 }) {
+  const [mobileOpen, setMobileOpen] = useState(false)
   return (
     <div className="flex min-h-svh flex-col bg-background">
       {/* Top bar */}
       <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-background/80 px-3 backdrop-blur sm:gap-3 sm:px-4 md:px-6">
         <div className="flex items-center md:hidden">
-          <Sheet>
+          <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" aria-label="เปิดเมนู">
                 <Menu className="h-5 w-5" />
@@ -82,7 +92,7 @@ export function AppShell({
                 </SheetTitle>
               </SheetHeader>
               <div className="p-3">
-                <NavLinks />
+                <NavLinks onNavigate={() => setMobileOpen(false)} isAdmin={isAdmin} />
               </div>
             </SheetContent>
           </Sheet>
@@ -116,7 +126,7 @@ export function AppShell({
         <aside className="hidden shrink-0 border-r px-3 py-6 md:block md:w-56 lg:w-60 lg:px-4">
           <div className="sticky top-20">
             <div className="mb-3 px-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">เมนู</div>
-            <NavLinks />
+            <NavLinks isAdmin={isAdmin} />
           </div>
         </aside>
 

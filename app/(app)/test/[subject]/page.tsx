@@ -23,6 +23,10 @@ export default async function TestRunnerPage({
     .eq("kind", "test")
     .order("created_at")
 
+  const safeQuestions = (Array.isArray(questions) ? questions : []).filter(
+    (q) => Array.isArray(q.options) && q.options.length >= 2,
+  ) as Question[]
+
   return (
     <>
       <Button asChild variant="ghost" size="sm" className="mb-4 -ml-2 gap-1.5">
@@ -37,13 +41,14 @@ export default async function TestRunnerPage({
           แบบทดสอบ {subj.name}
         </h1>
         <p className="text-pretty text-muted-foreground">
-          {questions?.length ?? 0} ข้อ ระดับยาก — อ่านคำอธิบายแต่ละข้อเพื่อต่อยอดความเข้าใจ
+          {safeQuestions.length} ข้อ ระดับยาก — อ่านคำอธิบายแต่ละข้อเพื่อต่อยอดความเข้าใจ
         </p>
       </div>
 
       <QuizRunner
         title={`แบบทดสอบ · ${subj.name}`}
-        questions={(questions ?? []) as Question[]}
+        questions={safeQuestions}
+        shuffleQuestions={false}
         backHref="/test"
         backLabel="กลับไปเลือกวิชา"
       />

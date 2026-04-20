@@ -47,13 +47,14 @@ export default async function ExerciseRunnerPage({
         <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">แบบฝึกหัด · {subj.name}</p>
         <h1 className="text-balance text-2xl font-semibold tracking-tight md:text-3xl">ฝึกทำโจทย์แบบสุ่ม</h1>
         <p className="text-pretty text-muted-foreground">
-          สุ่ม {Math.min(QUIZ_SIZE, questions.length)} ข้อจากคลังของ {subj.name} — รีโหลดหน้าเพื่อเริ่มชุดใหม่
+          สุ่ม {Math.min(QUIZ_SIZE, questions.length)} ข้อจากคลังของ {subj.name} — กด &quot;ทำอีกครั้ง&quot; เมื่อจบเพื่อสุ่มชุดใหม่
         </p>
       </div>
 
       <QuizRunner
         title={`แบบฝึกหัด · ${subj.name}`}
         questions={questions}
+        shuffleQuestions={false}
         backHref="/exercises"
         backLabel="กลับไปเลือกวิชา"
       />

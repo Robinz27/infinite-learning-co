@@ -75,6 +75,8 @@ export default function Page() {
                   <Input
                     id="password"
                     type="password"
+                    placeholder="รหัสผ่านของคุณ"
+                    autoComplete="current-password"
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
