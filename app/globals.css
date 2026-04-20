@@ -123,3 +123,53 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Smooth cross-fade when switching themes via the View Transitions API.
+   The old snapshot fades out while the new one fades in, creating a calm
+   blend instead of an instant flash. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 450ms;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  animation-name: theme-fade-out;
+}
+
+::view-transition-new(root) {
+  animation-name: theme-fade-in;
+}
+
+@keyframes theme-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes theme-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Fallback for browsers without the View Transitions API:
+   animate color-related properties so the switch feels gradual. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(:has(::view-transition-old(root))) body,
+  html:not(:has(::view-transition-old(root))) body * {
+    transition:
+      background-color 300ms ease,
+      border-color 300ms ease,
+      color 300ms ease,
+      fill 300ms ease,
+      stroke 300ms ease;
+  }
+}
