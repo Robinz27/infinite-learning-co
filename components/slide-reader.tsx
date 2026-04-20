@@ -33,7 +33,14 @@ export function SlideReader({
               ลองทำควิซเพื่อทดสอบความเข้าใจของคุณด้านล่าง
             </p>
           </div>
-          <Button onClick={() => setI(0)} variant="outline" size="sm">
+          <Button
+            onClick={() => {
+              setI(0)
+              setDone(false)
+            }}
+            variant="outline"
+            size="sm"
+          >
             อ่านใหม่อีกครั้ง
           </Button>
         </CardContent>
