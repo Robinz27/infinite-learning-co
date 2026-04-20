@@ -15,10 +15,82 @@ const mono = JetBrains_Mono({
   variable: "--font-jetbrains",
 })
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://learnly.app"
+const SITE_NAME = "Learnly"
+const SITE_TITLE = "Learnly — เรียนรู้ไม่ใช่แค่จำ พร้อมคำอธิบายทุกข้อ"
+const SITE_DESCRIPTION =
+  "แพลตฟอร์มเรียนรู้แบบโต้ตอบ มีวิดีโอ บทความ แบบฝึกหัด แบบทดสอบ และ AI Tutor ช่วยอธิบายทุกคำตอบ รองรับคณิตศาสตร์ เขียนโค้ด ฟิสิกส์ ชีววิทยา และภาษาอังกฤษ"
+
 export const metadata: Metadata = {
-  title: "Learnly — เรียนรู้ไม่ใช่แค่จำ",
-  description: "แพลตฟอร์มเรียนรู้ที่มีวิดีโอ บทความ แบบฝึกหัด และคำอธิบายทุกข้อ",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: SITE_TITLE,
+    template: `%s · ${SITE_NAME}`,
+  },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
   generator: "v0.app",
+  keywords: [
+    "Learnly",
+    "เรียนออนไลน์",
+    "แพลตฟอร์มเรียนรู้",
+    "ควิซ",
+    "แบบฝึกหัด",
+    "AI Tutor",
+    "คณิตศาสตร์",
+    "เขียนโค้ด",
+    "ฟิสิกส์",
+    "ภาษาอังกฤษ",
+    "ชีววิทยา",
+  ],
+  authors: [{ name: SITE_NAME }],
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
+  category: "education",
+  alternates: { canonical: "/" },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
+  openGraph: {
+    type: "website",
+    locale: "th_TH",
+    url: SITE_URL,
+    siteName: SITE_NAME,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
+  icons: {
+    icon: [{ url: "/favicon.ico" }],
+    shortcut: ["/favicon.ico"],
+  },
+  formatDetection: {
+    email: false,
+    address: false,
+    telephone: false,
+  },
+}
+
+export const viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
+  ],
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
 }
 
 export default function RootLayout({
