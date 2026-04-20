@@ -48,6 +48,7 @@ export default async function TestRunnerPage({
       <QuizRunner
         title={`แบบทดสอบ · ${subj.name}`}
         questions={safeQuestions}
+        subjectName={subj.name}
         shuffleQuestions={false}
         backHref="/test"
         backLabel="กลับไปเลือกวิชา"

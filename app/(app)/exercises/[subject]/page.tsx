@@ -54,6 +54,7 @@ export default async function ExerciseRunnerPage({
       <QuizRunner
         title={`แบบฝึกหัด · ${subj.name}`}
         questions={questions}
+        subjectName={subj.name}
         shuffleQuestions={false}
         backHref="/exercises"
         backLabel="กลับไปเลือกวิชา"

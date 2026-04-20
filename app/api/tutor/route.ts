@@ -1,0 +1,60 @@
+import { streamText, convertToModelMessages, type UIMessage } from "ai"
+import { createClient } from "@/lib/supabase/server"
+
+export const maxDuration = 30
+
+type TutorContext = {
+  subject?: string
+  question?: string
+  correctAnswer?: string
+  explanation?: string
+}
+
+export async function POST(req: Request) {
+  // Require auth so only logged-in users can use the tutor
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) {
+    return new Response("Unauthorized", { status: 401 })
+  }
+
+  const body = (await req.json()) as { messages: UIMessage[]; context?: TutorContext }
+  const messages = body.messages ?? []
+  const ctx = body.context
+
+  const contextBlock = ctx
+    ? [
+        "บริบทที่นักเรียนกำลังสนใจ:",
+        ctx.subject && `- วิชา: ${ctx.subject}`,
+        ctx.question && `- คำถาม: ${ctx.question}`,
+        ctx.correctAnswer && `- คำตอบที่ถูก: ${ctx.correctAnswer}`,
+        ctx.explanation && `- คำอธิบายในระบบ: ${ctx.explanation}`,
+      ]
+        .filter(Boolean)
+        .join("\n")
+    : ""
+
+  const system = [
+    "คุณคือ Learnly Tutor ติวเตอร์ AI ที่เป็นมิตรและอธิบายเก่ง",
+    "ตอบเป็นภาษาไทยเสมอ (ยกเว้นศัพท์เทคนิคที่ควรคงภาษาอังกฤษ)",
+    "อธิบายแบบเข้าใจง่าย ใช้การเปรียบเทียบและตัวอย่าง",
+    "หากจำเป็นให้แบ่งเป็นขั้นตอนหรือ bullet points",
+    "ถ้าเป็นคณิตศาสตร์ ใช้ LaTeX ห่อด้วย $$ ... $$",
+    "ถ้าเป็นโค้ด ใช้ code block พร้อมระบุภาษา",
+    "ถ้าไม่แน่ใจ บอกตรง ๆ แทนที่จะมั่ว",
+    "ห้ามคุยนอกเรื่องการศึกษา ถ้าผู้ใช้ถามนอกเรื่องให้ปฏิเสธอย่างสุภาพและชวนกลับมาที่บทเรียน",
+    contextBlock,
+  ]
+    .filter(Boolean)
+    .join("\n\n")
+
+  const result = streamText({
+    model: "openai/gpt-5-mini",
+    system,
+    messages: await convertToModelMessages(messages),
+  })
+
+  return result.toUIMessageStreamResponse()
+}

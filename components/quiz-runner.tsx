@@ -7,9 +7,10 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
 import { cn } from "@/lib/utils"
-import { Check, X, Lightbulb, ArrowRight, RotateCcw, Loader2, AlertCircle } from "lucide-react"
+import { Check, X, Lightbulb, ArrowRight, RotateCcw, Loader2, AlertCircle, Sparkles, ChevronUp } from "lucide-react"
 import type { Question } from "@/lib/types"
 import { saveAttempt } from "@/app/(app)/quiz-actions"
+import { TutorChat } from "@/components/tutor-chat"
 
 function shuffle<T>(arr: T[]): T[] {
   const a = [...arr]
@@ -27,6 +28,7 @@ export function QuizRunner({
   backHref,
   backLabel = "กลับ",
   shuffleQuestions = true,
+  subjectName,
 }: {
   title: string
   description?: string
@@ -34,6 +36,7 @@ export function QuizRunner({
   backHref?: string
   backLabel?: string
   shuffleQuestions?: boolean
+  subjectName?: string
 }) {
   // Track a "run" counter so restart creates a fresh shuffled order + resets state.
   const [runId, setRunId] = useState(0)
@@ -50,6 +53,7 @@ export function QuizRunner({
   const [score, setScore] = useState(0)
   const [finished, setFinished] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
+  const [tutorOpen, setTutorOpen] = useState(false)
   const [isPending, startTransition] = useTransition()
 
   if (ordered.length === 0) {
@@ -100,6 +104,7 @@ export function QuizRunner({
     setSelected(null)
     setRevealed(false)
     setSaveError(null)
+    setTutorOpen(false)
   }
 
   const handleRestart = () => {
@@ -110,6 +115,7 @@ export function QuizRunner({
     setScore(0)
     setFinished(false)
     setSaveError(null)
+    setTutorOpen(false)
   }
 
   if (finished) {
@@ -232,8 +238,41 @@ export function QuizRunner({
                       บันทึกไม่สำเร็จ: {saveError}
                     </p>
                   )}
+                  <div className="pt-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setTutorOpen((v) => !v)}
+                      className="gap-1.5 bg-transparent"
+                      aria-expanded={tutorOpen}
+                      aria-controls={`tutor-${q.id}`}
+                    >
+                      {tutorOpen ? <ChevronUp className="h-3.5 w-3.5" /> : <Sparkles className="h-3.5 w-3.5" />}
+                      {tutorOpen ? "ปิดแชท" : "ถาม AI เพิ่ม"}
+                    </Button>
+                  </div>
                 </div>
               </div>
+            </div>
+          )}
+
+          {revealed && tutorOpen && (
+            <div id={`tutor-${q.id}`} className="mt-2">
+              <TutorChat
+                compact
+                context={{
+                  subject: subjectName,
+                  question: q.question,
+                  correctAnswer: q.options[q.correct_index],
+                  explanation: q.explanation,
+                }}
+                suggestions={[
+                  "อธิบายเหตุผลที่คำตอบนี้ถูกแบบง่าย ๆ",
+                  "ทำไมตัวเลือกอื่นถึงผิด?",
+                  "ขอโจทย์คล้าย ๆ มาฝึกเพิ่ม 1 ข้อ",
+                ]}
+              />
             </div>
           )}
 

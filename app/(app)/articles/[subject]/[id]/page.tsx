@@ -62,6 +62,7 @@ export default async function ArticleDetailPage({
             title="ควิซบทความ"
             description={article.title}
             questions={safeQuestions}
+            subjectName={subj.name}
             backHref={`/articles/${subject}`}
             backLabel="กลับไปยังรายการบทความ"
           />

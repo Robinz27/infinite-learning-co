@@ -1,147 +1,288 @@
 import Link from "next/link"
-import { createClient } from "@/lib/supabase/server"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
 import { PageHeader } from "@/components/page-header"
-import { PlayCircle, BookOpen, Dumbbell, FileCheck2, ArrowRight, Sparkles } from "lucide-react"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
+import { Progress } from "@/components/ui/progress"
+import { createClient } from "@/lib/supabase/server"
+import {
+  PlayCircle,
+  BookOpen,
+  Dumbbell,
+  FileCheck2,
+  ArrowRight,
+  Sparkles,
+  Flame,
+  Target,
+  History,
+  CheckCircle2,
+  Lock,
+} from "lucide-react"
+import { computeBadges, computeStreak, type AttemptLite } from "@/lib/stats"
 
 const FEATURES = [
   {
     href: "/videos",
     icon: PlayCircle,
     title: "วิดีโอ",
-    description: "ดูวิดีโอสอนแบบเข้าใจง่าย พร้อมควิซท้ายคลิป",
-    meta: "ดูได้ทุกเวลา",
+    description: "ดูบทเรียนวิดีโอพร้อมควิซสั้นท้ายคลิปเช็คความเข้าใจ",
   },
   {
     href: "/articles",
     icon: BookOpen,
     title: "บทความ",
-    description: "อ่านบทสรุปแบบสไลด์ ทีละแนวคิด ไม่ยาวเกินไป",
-    meta: "อ่านสบาย · มีควิซตอนจบ",
+    description: "อ่านบทความแบบสไลด์ทีละหัวข้อ ปิดท้ายด้วยควิซทบทวน",
   },
   {
     href: "/exercises",
     icon: Dumbbell,
     title: "แบบฝึกหัด",
-    description: "สุ่มคำถามจากทุกหัวข้อที่เรียน พร้อมคำอธิบายทุกข้อ",
-    meta: "เล่นซ้ำได้ไม่จำกัด",
+    description: "ฝึกทำโจทย์แบบสุ่มจากทุกหัวข้อที่เคยเรียน",
   },
   {
     href: "/test",
     icon: FileCheck2,
     title: "แบบทดสอบ",
-    description: "ข้อยากขึ้นกว่าแบบฝึกหัด วัดความเข้าใจจริง",
-    meta: "โจทย์ระดับสูง",
+    description: "ข้อสอบที่ยากขึ้นเพื่อวัดผลหลังเรียนครบ",
   },
-] as const
+]
+
+/**
+ * Count perfect runs: groups of >=3 attempts within a 15-minute window where
+ * all were correct. Start a new group whenever the gap exceeds the window.
+ */
+function countPerfectRuns(attempts: AttemptLite[]): number {
+  const sorted = [...attempts].sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime())
+  const windowMs = 15 * 60 * 1000
+  let count = 0
+  let groupStart = -Infinity
+  let groupSize = 0
+  let allCorrect = true
+  for (const a of sorted) {
+    const t = new Date(a.created_at).getTime()
+    if (t - groupStart > windowMs) {
+      if (groupSize >= 3 && allCorrect) count++
+      groupStart = t
+      groupSize = 1
+      allCorrect = a.is_correct
+    } else {
+      groupSize++
+      if (!a.is_correct) allCorrect = false
+    }
+  }
+  if (groupSize >= 3 && allCorrect) count++
+  return count
+}
 
 export default async function DashboardPage() {
   const supabase = await createClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()
-  if (!user) {
-    // Layout already enforces auth but keep this guard so TS knows user is defined.
-    return null
-  }
+  if (!user) return null
 
-  const [{ count: attemptsCount }, { count: correctCount }, { data: subjects }] = await Promise.all([
-    supabase.from("attempts").select("*", { count: "exact", head: true }).eq("user_id", user.id),
-    supabase.from("attempts").select("*", { count: "exact", head: true }).eq("user_id", user.id).eq("is_correct", true),
+  const [{ data: profile }, { data: attemptsData }, { data: subjects }, { data: questions }] = await Promise.all([
+    supabase.from("profiles").select("display_name").eq("id", user.id).maybeSingle(),
+    supabase.from("attempts").select("question_id, is_correct, created_at").eq("user_id", user.id),
     supabase.from("subjects").select("*").order("order_index"),
+    supabase.from("questions").select("id, subject_id"),
   ])
 
-  const accuracy = attemptsCount && attemptsCount > 0 ? Math.round(((correctCount ?? 0) / attemptsCount) * 100) : 0
-  const subjectCount = subjects?.length ?? 0
+  const attempts = (attemptsData ?? []) as AttemptLite[]
+  const subs = subjects ?? []
+  const qs = questions ?? []
+
+  const attemptsCount = attempts.length
+  const correctCount = attempts.filter((a) => a.is_correct).length
+  const accuracy = attemptsCount > 0 ? (correctCount / attemptsCount) * 100 : 0
+  const streak = computeStreak(attempts)
+
+  // Latest-per-question correctness
+  const latestPerQ = new Map<string, boolean>()
+  for (const a of [...attempts].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())) {
+    if (!latestPerQ.has(a.question_id)) latestPerQ.set(a.question_id, a.is_correct)
+  }
+
+  const perSubject = subs.map((s) => {
+    const questionIds = qs.filter((q) => q.subject_id === s.id).map((q) => q.id)
+    const total = questionIds.length
+    const answeredCorrect = questionIds.filter((id) => latestPerQ.get(id) === true).length
+    const attempted = questionIds.filter((id) => latestPerQ.has(id)).length
+    return {
+      ...s,
+      total,
+      answeredCorrect,
+      attempted,
+      progress: total > 0 ? (answeredCorrect / total) * 100 : 0,
+    }
+  })
+
+  const subjectsStarted = perSubject.filter((s) => s.attempted > 0).length
+  const uniqueQuestionsCorrect = Array.from(latestPerQ.entries()).filter(([, v]) => v).length
+  const perfectRuns = countPerfectRuns(attempts)
+
+  const badges = computeBadges({
+    attempts,
+    uniqueQuestionsCorrect,
+    perfectRuns,
+    streak,
+    subjectsStarted,
+  })
+
+  const earnedCount = badges.filter((b) => b.earned).length
+  const displayName = profile?.display_name ?? user.email?.split("@")[0] ?? "ผู้ใช้"
 
   return (
-    <>
+    <div className="space-y-8">
       <PageHeader
-        eyebrow="วัตถุประสงค์"
-        title="ยินดีต้อนรับกลับมา"
-        description="เลือกรูปแบบการเรียนที่เหมาะกับคุณ — ดูวิดีโอ อ่านบทความ ฝึกทำโจทย์ หรือวัดผลด้วยแบบทดสอบ"
+        eyebrow="ภาพรวม"
+        title={`ยินดีต้อนรับ, ${displayName}`}
+        description="เลือกสิ่งที่อยากทำต่อได้เลย — ทุกอย่างมีคำอธิบายประกอบเสมอ"
       />
 
-      {/* Stats */}
-      <div className="mb-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription className="text-xs sm:text-sm">คำถามที่เคยทำ</CardDescription>
-            <CardTitle className="text-2xl tabular-nums sm:text-3xl">{attemptsCount ?? 0}</CardTitle>
-          </CardHeader>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription className="text-xs sm:text-sm">ตอบถูก</CardDescription>
-            <CardTitle className="text-2xl tabular-nums sm:text-3xl">{correctCount ?? 0}</CardTitle>
-          </CardHeader>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription className="text-xs sm:text-sm">ความแม่นยำ</CardDescription>
-            <CardTitle className="text-2xl tabular-nums sm:text-3xl">{accuracy}%</CardTitle>
-          </CardHeader>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription className="text-xs sm:text-sm">วิชาที่เปิด</CardDescription>
-            <CardTitle className="text-2xl tabular-nums sm:text-3xl">{subjectCount}</CardTitle>
-          </CardHeader>
-        </Card>
-      </div>
+      <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <StatCard icon={Flame} label="Streak" value={`${streak} วัน`} hint="เข้ามาเรียนติดต่อกัน" />
+        <StatCard
+          icon={Target}
+          label="ความแม่นยำ"
+          value={`${accuracy.toFixed(0)}%`}
+          hint={`${correctCount}/${attemptsCount} ข้อ`}
+        />
+        <StatCard icon={Sparkles} label="Badges" value={`${earnedCount}/${badges.length}`} hint="เหรียญที่ได้" />
+        <StatCard
+          icon={History}
+          label="วิชาที่เรียน"
+          value={`${subjectsStarted}/${subs.length}`}
+          hint="วิชาที่เริ่มแล้ว"
+        />
+      </section>
 
-      {/* Features */}
-      <div className="mb-3 flex items-center gap-2 text-sm text-muted-foreground">
-        <Sparkles className="h-4 w-4" />
-        ฟีเจอร์การเรียน
-      </div>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
-        {FEATURES.map((f) => {
-          const Icon = f.icon
-          return (
+      <section className="space-y-3">
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Sparkles className="h-4 w-4" />
+          เรียนต่อ
+        </div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
+          {FEATURES.map((f) => (
             <Link key={f.href} href={f.href} className="group">
-              <Card className="h-full transition-colors group-hover:border-foreground/20">
+              <Card className="h-full transition-colors hover:border-foreground/20 hover:bg-muted/30">
                 <CardHeader>
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-md border bg-muted/40">
-                      <Icon className="h-5 w-5" />
-                    </div>
-                    <ArrowRight className="h-5 w-5 text-muted-foreground transition-transform group-hover:translate-x-1" />
+                  <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-md border bg-muted/50">
+                    <f.icon className="h-5 w-5" />
                   </div>
-                  <CardTitle className="mt-4 text-lg">{f.title}</CardTitle>
+                  <CardTitle className="text-base">{f.title}</CardTitle>
                   <CardDescription className="text-pretty">{f.description}</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <Badge variant="secondary" className="font-normal">
-                    {f.meta}
-                  </Badge>
+                  <span className="inline-flex items-center gap-1.5 text-sm font-medium">
+                    เริ่มเลย
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                  </span>
                 </CardContent>
               </Card>
             </Link>
-          )
-        })}
-      </div>
-
-      {/* Subjects overview */}
-      <div className="mt-10">
-        <h2 className="mb-3 text-sm font-medium text-muted-foreground">วิชาที่เปิดสอน ({subjectCount})</h2>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {subjects?.map((s) => (
-            <Card key={s.id} className="p-4">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0 space-y-0.5">
-                  <p className="truncate font-medium">{s.name}</p>
-                  <p className="line-clamp-2 text-sm text-muted-foreground text-pretty">{s.description}</p>
-                </div>
-                <Badge variant="outline" className="shrink-0 font-normal">
-                  {s.slug}
-                </Badge>
-              </div>
-            </Card>
           ))}
         </div>
-      </div>
-    </>
+      </section>
+
+      {subs.length > 0 && (
+        <section className="space-y-3">
+          <h2 className="text-lg font-semibold">ความก้าวหน้ารายวิชา</h2>
+          <Card>
+            <CardContent className="space-y-5 pt-6">
+              {perSubject.map((s) => (
+                <div key={s.id} className="space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium">{s.name}</span>
+                      {s.attempted === 0 && (
+                        <Badge variant="outline" className="text-xs">
+                          ยังไม่เริ่ม
+                        </Badge>
+                      )}
+                    </div>
+                    <span className="text-sm text-muted-foreground tabular-nums">
+                      {s.answeredCorrect}/{s.total}
+                    </span>
+                  </div>
+                  <Progress value={s.progress} className="h-2" />
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        </section>
+      )}
+
+      <section className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-semibold">Badges</h2>
+          <Button asChild variant="ghost" size="sm" className="gap-1">
+            <Link href="/history">ดูประวัติ</Link>
+          </Button>
+        </div>
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+          {badges.map((b) => {
+            const Icon = b.icon
+            return (
+              <Card
+                key={b.id}
+                className={b.earned ? "border-primary/40 bg-primary/5" : "opacity-80"}
+                aria-label={`${b.name}${b.earned ? " ปลดล็อคแล้ว" : " ยังไม่ปลดล็อค"}`}
+              >
+                <CardContent className="space-y-3 p-4">
+                  <div className="flex items-start justify-between gap-2">
+                    <div
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md border ${
+                        b.earned
+                          ? "border-primary/40 bg-primary/10 text-primary"
+                          : "bg-muted/40 text-muted-foreground"
+                      }`}
+                    >
+                      {b.earned ? <Icon className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
+                    </div>
+                    {b.earned && <CheckCircle2 className="h-4 w-4 text-primary" />}
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium">{b.name}</p>
+                    <p className="text-xs text-muted-foreground text-pretty">{b.description}</p>
+                  </div>
+                  {!b.earned && (
+                    <div className="space-y-1">
+                      <Progress value={b.progress} className="h-1" />
+                      <p className="text-xs text-muted-foreground tabular-nums">{b.detail}</p>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            )
+          })}
+        </div>
+      </section>
+    </div>
+  )
+}
+
+function StatCard({
+  icon: Icon,
+  label,
+  value,
+  hint,
+}: {
+  icon: React.ComponentType<{ className?: string }>
+  label: string
+  value: string
+  hint?: string
+}) {
+  return (
+    <Card>
+      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+        <CardTitle className="text-sm font-medium text-muted-foreground">{label}</CardTitle>
+        <Icon className="h-4 w-4 text-muted-foreground" />
+      </CardHeader>
+      <CardContent>
+        <div className="text-2xl font-semibold tabular-nums">{value}</div>
+        {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
+      </CardContent>
+    </Card>
   )
 }

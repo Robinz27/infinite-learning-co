@@ -75,6 +75,7 @@ export default async function VideoDetailPage({
             title="ควิซวิดีโอ"
             description={video.title}
             questions={safeQuestions}
+            subjectName={subj.name}
             backHref={`/videos/${subject}`}
             backLabel="กลับไปยังรายการวิดีโอ"
           />
