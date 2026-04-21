@@ -1,4 +1,5 @@
 import { Sigma, Code2, Atom, Languages, Leaf } from "lucide-react"
+import { Reveal } from "@/components/reveal"
 
 const SUBJECTS = [
   { icon: Sigma, name: "คณิตศาสตร์", desc: "พีชคณิต ฟังก์ชัน และแคลคูลัสพื้นฐาน" },
@@ -12,7 +13,7 @@ export function Subjects() {
   return (
     <section id="subjects" className="border-b bg-muted/30">
       <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
-        <div className="mx-auto max-w-2xl text-center">
+        <Reveal className="mx-auto max-w-2xl text-center">
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">วิชาที่เปิดสอน</p>
           <h2 className="mt-2 text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
             เลือกได้ 5 วิชาหลัก
@@ -20,12 +21,15 @@ export function Subjects() {
           <p className="mt-3 text-pretty text-muted-foreground">
             ทุกวิชามีวิดีโอ บทความ แบบฝึกหัด และแบบทดสอบครบชุด พร้อมคำอธิบายภาษาไทยเข้าใจง่าย
           </p>
-        </div>
+        </Reveal>
 
-        <div className="mt-12 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+        <Reveal stagger className="mt-12 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
           {SUBJECTS.map(({ icon: Icon, name, desc }) => (
-            <div key={name} className="flex items-start gap-4 rounded-xl border bg-card p-5">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border bg-background">
+            <div
+              key={name}
+              className="card-hover group flex items-start gap-4 rounded-xl border bg-card p-5 hover:border-foreground/20"
+            >
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border bg-background transition-transform duration-200 group-hover:-rotate-3 group-hover:scale-105">
                 <Icon className="h-5 w-5" />
               </div>
               <div className="min-w-0">
@@ -34,7 +38,7 @@ export function Subjects() {
               </div>
             </div>
           ))}
-        </div>
+        </Reveal>
       </div>
     </section>
   )

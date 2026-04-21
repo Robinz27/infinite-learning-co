@@ -1,11 +1,12 @@
 import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { Reveal } from "@/components/reveal"
 
 export function CTA({ authed }: { authed: boolean }) {
   return (
     <section className="border-b bg-muted/30">
-      <div className="mx-auto w-full max-w-4xl px-4 py-16 text-center sm:px-6 sm:py-24">
+      <Reveal className="mx-auto w-full max-w-4xl px-4 py-16 text-center sm:px-6 sm:py-24">
         <h2 className="text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
           พร้อมเริ่มเรียนรู้อย่างเข้าใจหรือยัง?
         </h2>
@@ -16,14 +17,14 @@ export function CTA({ authed }: { authed: boolean }) {
           <Button asChild variant="outline" size="lg" className="w-full max-w-xs bg-transparent sm:w-auto">
             <Link href="/auth/login">มีบัญชีแล้ว</Link>
           </Button>
-          <Button asChild size="lg" className="w-full max-w-xs sm:w-auto">
+          <Button asChild size="lg" className="group w-full max-w-xs sm:w-auto">
             <Link href={authed ? "/dashboard" : "/auth/sign-up"}>
               {authed ? "เข้าสู่แดชบอร์ด" : "สมัครสมาชิกฟรี"}
-              <ArrowRight className="ml-1.5 h-4 w-4" />
+              <ArrowRight className="arrow-nudge ml-1.5 h-4 w-4" />
             </Link>
           </Button>
         </div>
-      </div>
+      </Reveal>
     </section>
   )
 }

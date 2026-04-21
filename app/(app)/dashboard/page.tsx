@@ -165,9 +165,9 @@ export default async function DashboardPage() {
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
           {FEATURES.map((f) => (
             <Link key={f.href} href={f.href} className="group">
-              <Card className="h-full transition-colors hover:border-foreground/20 hover:bg-muted/30">
+              <Card className="card-hover h-full hover:border-foreground/20 hover:bg-muted/30">
                 <CardHeader>
-                  <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-md border bg-muted/50">
+                  <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-md border bg-muted/50 transition-transform duration-200 group-hover:-rotate-3 group-hover:scale-105">
                     <f.icon className="h-5 w-5" />
                   </div>
                   <CardTitle className="text-base">{f.title}</CardTitle>
@@ -176,7 +176,7 @@ export default async function DashboardPage() {
                 <CardContent>
                   <span className="inline-flex items-center gap-1.5 text-sm font-medium">
                     เริ่มเลย
-                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                    <ArrowRight className="arrow-nudge h-4 w-4" />
                   </span>
                 </CardContent>
               </Card>

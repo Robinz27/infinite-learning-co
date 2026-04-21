@@ -10,7 +10,7 @@ export function PageHeader({
   action?: React.ReactNode
 }) {
   return (
-    <div className="mb-8 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+    <div className="animate-fade-up mb-8 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
       <div className="space-y-1.5">
         {eyebrow && (
           <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{eyebrow}</p>
