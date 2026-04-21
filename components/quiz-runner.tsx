@@ -121,7 +121,7 @@ export function QuizRunner({
   if (finished) {
     const pct = Math.round((score / ordered.length) * 100)
     return (
-      <Card>
+      <Card className="animate-scale-in">
         <CardHeader>
           <Badge variant="secondary" className="w-fit font-normal">
             สรุปผล
@@ -215,7 +215,7 @@ export function QuizRunner({
             <div
               role="status"
               aria-live="polite"
-              className="mt-2 rounded-lg border border-border bg-muted/40 p-4"
+              className="animate-fade-up mt-2 rounded-lg border border-border bg-muted/40 p-4"
             >
               <div className="flex items-start gap-2.5">
                 <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-background">
@@ -258,7 +258,7 @@ export function QuizRunner({
           )}
 
           {revealed && tutorOpen && (
-            <div id={`tutor-${q.id}`} className="mt-2">
+            <div id={`tutor-${q.id}`} className="animate-fade-up mt-2">
               <TutorChat
                 compact
                 context={{

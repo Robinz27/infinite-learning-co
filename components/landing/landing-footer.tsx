@@ -16,19 +16,19 @@ export function LandingFooter() {
         </div>
 
         <nav className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
-          <a href="#features" className="transition-colors hover:text-foreground">
+          <a href="#features" className="link-underline transition-colors hover:text-foreground">
             ฟีเจอร์
           </a>
-          <a href="#subjects" className="transition-colors hover:text-foreground">
+          <a href="#subjects" className="link-underline transition-colors hover:text-foreground">
             วิชา
           </a>
-          <a href="#how" className="transition-colors hover:text-foreground">
+          <a href="#how" className="link-underline transition-colors hover:text-foreground">
             ขั้นตอน
           </a>
-          <Link href="/auth/login" className="transition-colors hover:text-foreground">
+          <Link href="/auth/login" className="link-underline transition-colors hover:text-foreground">
             เข้าสู่ระบบ
           </Link>
-          <Link href="/auth/sign-up" className="transition-colors hover:text-foreground">
+          <Link href="/auth/sign-up" className="link-underline transition-colors hover:text-foreground">
             สมัครสมาชิก
           </Link>
         </nav>

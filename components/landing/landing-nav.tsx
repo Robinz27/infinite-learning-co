@@ -15,13 +15,13 @@ export function LandingNav({ authed }: { authed: boolean }) {
         </Link>
 
         <nav className="ml-6 hidden items-center gap-5 text-sm text-muted-foreground md:flex">
-          <a href="#features" className="transition-colors hover:text-foreground">
+          <a href="#features" className="link-underline transition-colors hover:text-foreground">
             ฟีเจอร์
           </a>
-          <a href="#subjects" className="transition-colors hover:text-foreground">
+          <a href="#subjects" className="link-underline transition-colors hover:text-foreground">
             วิชา
           </a>
-          <a href="#how" className="transition-colors hover:text-foreground">
+          <a href="#how" className="link-underline transition-colors hover:text-foreground">
             ขั้นตอน
           </a>
         </nav>
