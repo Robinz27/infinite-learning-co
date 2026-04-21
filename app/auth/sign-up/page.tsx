@@ -8,30 +8,36 @@ import { Label } from "@/components/ui/label"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
+import { toast } from "sonner"
+import { Loader2 } from "lucide-react"
 import { AuthLayout } from "@/components/auth/auth-layout"
 import { PasswordInput } from "@/components/auth/password-input"
+import { friendlyAuthError } from "@/lib/friendly-errors"
 
 export default function Page() {
   const [email, setEmail] = useState("")
   const [displayName, setDisplayName] = useState("")
   const [password, setPassword] = useState("")
   const [repeatPassword, setRepeatPassword] = useState("")
-  const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const router = useRouter()
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault()
-    const supabase = createClient()
-    setIsLoading(true)
-    setError(null)
+    if (isLoading) return
 
+    if (password.length < 6) {
+      toast.error("รหัสผ่านสั้นเกินไป", { description: "ต้องมีอย่างน้อย 6 ตัวอักษร" })
+      return
+    }
     if (password !== repeatPassword) {
-      setError("รหัสผ่านไม่ตรงกัน")
-      setIsLoading(false)
+      toast.error("รหัสผ่านไม่ตรงกัน", { description: "กรุณาตรวจสอบช่องยืนยันรหัสผ่านอีกครั้ง" })
       return
     }
 
+    const supabase = createClient()
+    setIsLoading(true)
+    const tId = toast.loading("กำลังสร้างบัญชี...")
     try {
       const { error } = await supabase.auth.signUp({
         email,
@@ -45,10 +51,16 @@ export default function Page() {
         },
       })
       if (error) throw error
+      toast.success("สมัครสมาชิกสำเร็จ", {
+        id: tId,
+        description: "ตรวจสอบอีเมลเพื่อยืนยันบัญชี",
+      })
       router.push("/auth/sign-up-success")
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "เกิดข้อผิดพลาด")
-    } finally {
+      toast.error("สมัครไม่สำเร็จ", {
+        id: tId,
+        description: friendlyAuthError(err),
+      })
       setIsLoading(false)
     }
   }
@@ -57,7 +69,7 @@ export default function Page() {
     <AuthLayout eyebrow="ยินดีที่ได้พบ" heading="สมัครสมาชิก" subheading="สมัครฟรี เริ่มต้นเรียนรู้ได้ทันที">
       <Card className="border-border/60 bg-card/80 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-card/60">
         <CardContent className="pt-6">
-          <form onSubmit={handleSignUp}>
+          <form onSubmit={handleSignUp} noValidate>
             <div className="flex flex-col gap-5">
               <div className="grid gap-2">
                 <Label htmlFor="name">ชื่อที่ใช้แสดง</Label>
@@ -67,6 +79,7 @@ export default function Page() {
                   placeholder="ชื่อของคุณ"
                   autoComplete="name"
                   required
+                  disabled={isLoading}
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
                 />
@@ -79,6 +92,7 @@ export default function Page() {
                   placeholder="you@example.com"
                   autoComplete="email"
                   required
+                  disabled={isLoading}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                 />
@@ -91,6 +105,7 @@ export default function Page() {
                   autoComplete="new-password"
                   minLength={6}
                   required
+                  disabled={isLoading}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                 />
@@ -103,16 +118,13 @@ export default function Page() {
                   autoComplete="new-password"
                   minLength={6}
                   required
+                  disabled={isLoading}
                   value={repeatPassword}
                   onChange={(e) => setRepeatPassword(e.target.value)}
                 />
               </div>
-              {error && (
-                <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">
-                  {error}
-                </p>
-              )}
-              <Button type="submit" className="w-full" disabled={isLoading}>
+              <Button type="submit" className="w-full gap-2" disabled={isLoading}>
+                {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
                 {isLoading ? "กำลังสร้างบัญชี..." : "สมัครสมาชิก"}
               </Button>
             </div>

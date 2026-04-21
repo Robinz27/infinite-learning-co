@@ -15,6 +15,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { toast } from "sonner"
+import { friendlyError } from "@/lib/friendly-errors"
 
 type VideoFormValues = {
   subject_id?: string
@@ -34,16 +36,24 @@ export function VideoForm({
   initial?: VideoFormValues
   subjects: { id: string; name: string }[]
 }) {
-  const [error, setError] = useState<string | null>(null)
   const [subjectId, setSubjectId] = useState<string>(initial?.subject_id ?? subjects[0]?.id ?? "")
+  const isEdit = Boolean(initial?.title)
 
   return (
     <form
       action={async (fd) => {
-        setError(null)
         fd.set("subject_id", subjectId)
-        const res = (await action(fd)) as { error?: string | null } | undefined
-        if (res?.error) setError(res.error)
+        const tId = toast.loading(isEdit ? "กำลังบันทึกการแก้ไข..." : "กำลังเพิ่มวิดีโอ...")
+        try {
+          const res = (await action(fd)) as { error?: string | null } | undefined
+          if (res?.error) {
+            toast.error("บันทึกไม่สำเร็จ", { id: tId, description: friendlyError(res.error) })
+          } else {
+            toast.success(isEdit ? "บันทึกการแก้ไขแล้ว" : "เพิ่มวิดีโอแล้ว", { id: tId })
+          }
+        } catch (err) {
+          toast.error("บันทึกไม่สำเร็จ", { id: tId, description: friendlyError(err) })
+        }
       }}
     >
       <FieldGroup>
@@ -90,8 +100,6 @@ export function VideoForm({
           <Input id="order_index" name="order_index" type="number" defaultValue={initial?.order_index ?? 0} min={0} />
         </Field>
       </FieldGroup>
-
-      {error && <p className="mt-4 text-sm text-destructive">{error}</p>}
 
       <div className="mt-6 flex gap-2">
         <SubmitButton />

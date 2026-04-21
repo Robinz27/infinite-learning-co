@@ -17,6 +17,8 @@ import {
 } from "@/components/ui/select"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Plus, Trash2 } from "lucide-react"
+import { toast } from "sonner"
+import { friendlyError } from "@/lib/friendly-errors"
 
 type QuestionFormValues = {
   subject_id?: string
@@ -43,7 +45,6 @@ export function QuestionForm({
   videosBySubject: Record<string, { id: string; title: string }[]>
   articlesBySubject: Record<string, { id: string; title: string }[]>
 }) {
-  const [error, setError] = useState<string | null>(null)
   const [subjectId, setSubjectId] = useState<string>(initial?.subject_id ?? subjects[0]?.id ?? "")
   const [videoId, setVideoId] = useState<string>(initial?.video_id ?? "")
   const [articleId, setArticleId] = useState<string>(initial?.article_id ?? "")
@@ -52,6 +53,7 @@ export function QuestionForm({
     initial?.options && initial.options.length >= 2 ? initial.options : ["", "", "", ""],
   )
   const [correctIdx, setCorrectIdx] = useState<number>(initial?.correct_index ?? 0)
+  const isEdit = Boolean(initial?.question)
 
   const videos = videosBySubject[subjectId] ?? []
   const articles = articlesBySubject[subjectId] ?? []
@@ -67,15 +69,28 @@ export function QuestionForm({
   return (
     <form
       action={async (fd) => {
-        setError(null)
+        const validOptions = options.map((o) => o.trim()).filter(Boolean)
+        if (validOptions.length < 2) {
+          toast.error("ต้องมีตัวเลือกอย่างน้อย 2 ข้อ")
+          return
+        }
         fd.set("subject_id", subjectId)
         fd.set("video_id", videoId)
         fd.set("article_id", articleId)
         fd.set("kind", kind)
-        fd.set("options", JSON.stringify(options.map((o) => o.trim()).filter(Boolean)))
+        fd.set("options", JSON.stringify(validOptions))
         fd.set("correct_index", String(correctIdx))
-        const res = (await action(fd)) as { error?: string | null } | undefined
-        if (res?.error) setError(res.error)
+        const tId = toast.loading(isEdit ? "กำลังบันทึกการแก้ไข..." : "กำลังสร้างคำถาม...")
+        try {
+          const res = (await action(fd)) as { error?: string | null } | undefined
+          if (res?.error) {
+            toast.error("บันทึกไม่สำเร็จ", { id: tId, description: friendlyError(res.error) })
+          } else {
+            toast.success(isEdit ? "บันทึกการแก้ไขแล้ว" : "สร้างคำถามแล้ว", { id: tId })
+          }
+        } catch (err) {
+          toast.error("บันทึกไม่สำเร็จ", { id: tId, description: friendlyError(err) })
+        }
       }}
     >
       <FieldGroup>
@@ -222,8 +237,6 @@ export function QuestionForm({
           />
         </Field>
       </div>
-
-      {error && <p className="mt-4 text-sm text-destructive">{error}</p>}
 
       <div className="mt-6 flex gap-2">
         <SubmitButton />
