@@ -13,7 +13,7 @@ export default async function Page({
 
   return (
     <AuthLayout eyebrow="มีบางอย่างผิดพลาด" heading="ไม่สามารถดำเนินการต่อได้" subheading="ลองใหม่อีกครั้ง หรือกลับไปที่หน้าเข้าสู่ระบบ">
-      <Card>
+      <Card className="border-border/60 bg-card/80 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-card/60">
         <CardHeader className="items-start gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-destructive/10 text-destructive">
             <AlertTriangle className="h-5 w-5" />

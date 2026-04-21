@@ -1,11 +1,36 @@
 import Link from "next/link"
 import { ArrowRight, Lightbulb, Sparkles, Check } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { Particles } from "@/components/particles"
 
 export function Hero({ authed }: { authed: boolean }) {
   return (
     <section className="relative overflow-hidden border-b">
-      <div className="mx-auto flex w-full max-w-6xl flex-col items-center px-4 pb-16 pt-16 text-center sm:px-6 sm:pb-24 sm:pt-24">
+      {/* Background decoration — subtle grid + soft glows + particles. All theme-aware. */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        <div
+          className="absolute inset-0 opacity-[0.05] dark:opacity-[0.08]"
+          style={{
+            backgroundImage:
+              "linear-gradient(to right, currentColor 1px, transparent 1px), linear-gradient(to bottom, currentColor 1px, transparent 1px)",
+            backgroundSize: "44px 44px",
+            color: "var(--foreground)",
+            maskImage: "radial-gradient(ellipse at center, black 30%, transparent 75%)",
+            WebkitMaskImage: "radial-gradient(ellipse at center, black 30%, transparent 75%)",
+          }}
+        />
+        <div className="absolute -left-20 -top-20 h-80 w-80 rounded-full bg-foreground/[0.04] blur-3xl" />
+        <div className="absolute -bottom-24 -right-16 h-96 w-96 rounded-full bg-foreground/[0.04] blur-3xl" />
+      </div>
+      <Particles
+        className="absolute inset-0 opacity-60"
+        quantity={42}
+        opacity={0.35}
+        linkDistance={120}
+        speed={0.3}
+      />
+
+      <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col items-center px-4 pb-16 pt-16 text-center sm:px-6 sm:pb-24 sm:pt-24">
         <div className="animate-fade-up mb-5 inline-flex items-center gap-2 rounded-full border bg-muted/40 px-3 py-1 text-xs font-medium text-muted-foreground">
           <Sparkles className="h-3.5 w-3.5" />
           เรียนรู้ยุคใหม่ พร้อมคำอธิบายทุกข้อ

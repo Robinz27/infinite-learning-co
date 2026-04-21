@@ -7,7 +7,7 @@ import { AuthLayout } from "@/components/auth/auth-layout"
 export default function Page() {
   return (
     <AuthLayout eyebrow="สมัครเสร็จเรียบร้อย" heading="ตรวจสอบอีเมลของคุณ" subheading="เราส่งลิงก์ยืนยันไปยังอีเมลที่ลงทะเบียนแล้ว">
-      <Card>
+      <Card className="border-border/60 bg-card/80 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-card/60">
         <CardHeader className="items-start gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted text-foreground">
             <MailCheck className="h-5 w-5" />
