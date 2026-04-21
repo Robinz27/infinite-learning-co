@@ -2,7 +2,7 @@
 
 import { createClient } from "@/lib/supabase/client"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import Link from "next/link"
@@ -55,12 +55,8 @@ export default function Page() {
 
   return (
     <AuthLayout eyebrow="ยินดีที่ได้พบ" heading="สมัครสมาชิก" subheading="สมัครฟรี เริ่มต้นเรียนรู้ได้ทันที">
-      <Card>
-        <CardHeader className="lg:sr-only">
-          <CardTitle className="text-2xl">สมัครสมาชิก</CardTitle>
-          <CardDescription>สร้างบัญชีใหม่เพื่อเริ่มต้นการเรียน</CardDescription>
-        </CardHeader>
-        <CardContent className="lg:pt-6">
+      <Card className="border-border/60 bg-card/80 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-card/60">
+        <CardContent className="pt-6">
           <form onSubmit={handleSignUp}>
             <div className="flex flex-col gap-5">
               <div className="grid gap-2">
