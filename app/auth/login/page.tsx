@@ -8,30 +8,39 @@ import { Label } from "@/components/ui/label"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
+import { toast } from "sonner"
+import { Loader2 } from "lucide-react"
 import { AuthLayout } from "@/components/auth/auth-layout"
 import { PasswordInput } from "@/components/auth/password-input"
+import { friendlyAuthError } from "@/lib/friendly-errors"
 
 export default function Page() {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
-  const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const router = useRouter()
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (isLoading) return
     const supabase = createClient()
     setIsLoading(true)
-    setError(null)
 
+    const tId = toast.loading("กำลังเข้าสู่ระบบ...")
     try {
       const { error } = await supabase.auth.signInWithPassword({ email, password })
       if (error) throw error
+      toast.success("เข้าสู่ระบบสำเร็จ", {
+        id: tId,
+        description: "กำลังพาไปที่แดชบอร์ด",
+      })
       router.push("/dashboard")
       router.refresh()
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "เกิดข้อผิดพลาด")
-    } finally {
+      toast.error("เข้าสู่ระบบไม่สำเร็จ", {
+        id: tId,
+        description: friendlyAuthError(err),
+      })
       setIsLoading(false)
     }
   }
@@ -40,7 +49,7 @@ export default function Page() {
     <AuthLayout eyebrow="ยินดีต้อนรับกลับมา" heading="เข้าสู่ระบบ" subheading="กรอกอีเมลและรหัสผ่านเพื่อเข้าใช้งาน">
       <Card className="border-border/60 bg-card/80 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-card/60">
         <CardContent className="pt-6">
-          <form onSubmit={handleLogin}>
+          <form onSubmit={handleLogin} noValidate>
             <div className="flex flex-col gap-5">
               <div className="grid gap-2">
                 <Label htmlFor="email">อีเมล</Label>
@@ -50,6 +59,7 @@ export default function Page() {
                   placeholder="you@example.com"
                   autoComplete="email"
                   required
+                  disabled={isLoading}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                 />
@@ -61,16 +71,13 @@ export default function Page() {
                   placeholder="รหัสผ่านของคุณ"
                   autoComplete="current-password"
                   required
+                  disabled={isLoading}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                 />
               </div>
-              {error && (
-                <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">
-                  {error}
-                </p>
-              )}
-              <Button type="submit" className="w-full" disabled={isLoading}>
+              <Button type="submit" className="w-full gap-2" disabled={isLoading}>
+                {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
                 {isLoading ? "กำลังเข้าสู่ระบบ..." : "เข้าสู่ระบบ"}
               </Button>
             </div>

@@ -22,12 +22,12 @@ type ParticlesProps = {
 }
 
 /**
- * Lightweight canvas particle field.
- * - No dependencies, uses requestAnimationFrame.
- * - Respects prefers-reduced-motion (renders a static snapshot).
- * - Pauses when tab is hidden (visibilitychange).
- * - Theme-aware: defaults to the element's currentColor so it adapts to
- *   light/dark without any extra props.
+ * Lightweight canvas particle field — optimized for perf.
+ * - Caches the resolved RGB color (previously re-parsed every frame via a DOM probe).
+ * - Re-resolves only on theme/class mutation.
+ * - Link-line rendering auto-disables on low-core devices.
+ * - Initializes after the browser is idle to avoid blocking FCP/LCP.
+ * - Pauses on tab hide and respects prefers-reduced-motion.
  */
 export function Particles({
   className,
@@ -46,7 +46,7 @@ export function Particles({
     Array<{ x: number; y: number; vx: number; vy: number; r: number }>
   >([])
   const dimsRef = React.useRef({ w: 0, h: 0, dpr: 1 })
-  const resolvedColorRef = React.useRef<string>("rgba(0,0,0,1)")
+  const rgbRef = React.useRef<[number, number, number]>([0, 0, 0])
 
   React.useEffect(() => {
     const container = containerRef.current
@@ -60,14 +60,52 @@ export function Particles({
       window.matchMedia &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
+    // On low-core devices, disable the O(n²) link-line render to keep frames cheap.
+    const cores =
+      typeof navigator !== "undefined" && typeof navigator.hardwareConcurrency === "number"
+        ? navigator.hardwareConcurrency
+        : 4
+    const effectiveLinkDistance = cores < 4 ? 0 : linkDistance
+
+    function parseRGB(input: string): [number, number, number] {
+      const s = input.trim()
+      if (s.startsWith("rgb")) {
+        const m = s.match(/rgba?\(([^)]+)\)/)
+        if (m) {
+          const parts = m[1].split(",").map((p) => parseFloat(p))
+          return [parts[0] || 0, parts[1] || 0, parts[2] || 0]
+        }
+      }
+      if (s.startsWith("#")) {
+        let hex = s.slice(1)
+        if (hex.length === 3) hex = hex.split("").map((c) => c + c).join("")
+        const num = parseInt(hex, 16)
+        return [(num >> 16) & 255, (num >> 8) & 255, num & 255]
+      }
+      // Fallback: render via a temp element to resolve oklch()/hsl()/named.
+      try {
+        const probe = document.createElement("span")
+        probe.style.color = s
+        probe.style.display = "none"
+        document.body.appendChild(probe)
+        const cs = getComputedStyle(probe).color
+        document.body.removeChild(probe)
+        const m = cs.match(/rgba?\(([^)]+)\)/)
+        if (m) {
+          const parts = m[1].split(",").map((p) => parseFloat(p))
+          return [parts[0] || 0, parts[1] || 0, parts[2] || 0]
+        }
+      } catch {}
+      return [0, 0, 0]
+    }
+
     function resolveColor() {
       if (color) {
-        resolvedColorRef.current = color
+        rgbRef.current = parseRGB(color)
         return
       }
-      // Use currentColor of the container, which naturally follows the theme.
       const cs = getComputedStyle(container as HTMLDivElement)
-      resolvedColorRef.current = cs.color || "rgba(0,0,0,1)"
+      rgbRef.current = parseRGB(cs.color || "rgba(0,0,0,1)")
     }
 
     function setSize() {
@@ -96,65 +134,29 @@ export function Particles({
       particlesRef.current = arr
     }
 
-    function parseRGB(input: string): [number, number, number] {
-      // Accept rgb()/rgba()/hex (#rgb/#rrggbb). Fallback to black.
-      const s = input.trim()
-      if (s.startsWith("rgb")) {
-        const m = s.match(/rgba?\(([^)]+)\)/)
-        if (m) {
-          const parts = m[1].split(",").map((p) => parseFloat(p))
-          return [parts[0] || 0, parts[1] || 0, parts[2] || 0]
-        }
-      }
-      if (s.startsWith("#")) {
-        let hex = s.slice(1)
-        if (hex.length === 3)
-          hex = hex
-            .split("")
-            .map((c) => c + c)
-            .join("")
-        const num = parseInt(hex, 16)
-        return [(num >> 16) & 255, (num >> 8) & 255, num & 255]
-      }
-      // Fallback: render via a temp element to resolve oklch()/hsl()/named.
-      try {
-        const probe = document.createElement("span")
-        probe.style.color = s
-        probe.style.display = "none"
-        document.body.appendChild(probe)
-        const cs = getComputedStyle(probe).color
-        document.body.removeChild(probe)
-        const m = cs.match(/rgba?\(([^)]+)\)/)
-        if (m) {
-          const parts = m[1].split(",").map((p) => parseFloat(p))
-          return [parts[0] || 0, parts[1] || 0, parts[2] || 0]
-        }
-      } catch {}
-      return [0, 0, 0]
-    }
-
     function draw() {
       const { w, h } = dimsRef.current
       ctx!.clearRect(0, 0, w, h)
-      const [r, g, b] = parseRGB(resolvedColorRef.current)
+      const [r, g, b] = rgbRef.current
       const dotColor = `rgba(${r}, ${g}, ${b}, ${opacity})`
       const particles = particlesRef.current
 
       // Dots
+      ctx!.fillStyle = dotColor
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i]
         ctx!.beginPath()
         ctx!.arc(p.x, p.y, p.r, 0, Math.PI * 2)
-        ctx!.fillStyle = dotColor
         ctx!.fill()
       }
 
-      // Lines between close particles
-      if (linkDistance > 0) {
-        const maxDistSq = linkDistance * linkDistance
+      // Lines between close particles (skipped on low-core devices)
+      if (effectiveLinkDistance > 0) {
+        const maxDistSq = effectiveLinkDistance * effectiveLinkDistance
+        ctx!.lineWidth = 0.6
         for (let i = 0; i < particles.length; i++) {
+          const a = particles[i]
           for (let j = i + 1; j < particles.length; j++) {
-            const a = particles[i]
             const b2 = particles[j]
             const dx = a.x - b2.x
             const dy = a.y - b2.y
@@ -162,7 +164,6 @@ export function Particles({
             if (d2 < maxDistSq) {
               const alpha = (1 - d2 / maxDistSq) * opacity * 0.6
               ctx!.strokeStyle = `rgba(${r}, ${g}, ${b}, ${alpha})`
-              ctx!.lineWidth = 0.6
               ctx!.beginPath()
               ctx!.moveTo(a.x, a.y)
               ctx!.lineTo(b2.x, b2.y)
@@ -180,7 +181,6 @@ export function Particles({
         const p = particles[i]
         p.x += p.vx
         p.y += p.vy
-        // Wrap edges for a continuous, calm flow.
         if (p.x < -10) p.x = w + 10
         else if (p.x > w + 10) p.x = -10
         if (p.y < -10) p.y = h + 10
@@ -201,14 +201,22 @@ export function Particles({
       }
     }
 
-    // Init
-    resolveColor()
-    setSize()
-    seed()
-    draw()
-    if (!prefersReduced) start()
+    // Defer init to idle time so the first paint isn't delayed by canvas setup.
+    let cancelled = false
+    const init = () => {
+      if (cancelled) return
+      resolveColor()
+      setSize()
+      seed()
+      draw()
+      if (!prefersReduced && !document.hidden) start()
+    }
+    const idleId =
+      "requestIdleCallback" in window
+        ? (window as unknown as { requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number })
+            .requestIdleCallback(init, { timeout: 500 })
+        : (window.setTimeout(init, 50) as unknown as number)
 
-    // Observe resize on the container
     const ro = new ResizeObserver(() => {
       setSize()
       seed()
@@ -216,17 +224,15 @@ export function Particles({
     })
     ro.observe(container as HTMLDivElement)
 
-    // Pause when tab hidden to save CPU
     const onVisibility = () => {
       if (document.hidden || prefersReduced) stop()
       else start()
     }
     document.addEventListener("visibilitychange", onVisibility)
 
-    // React to color-scheme / theme changes (the `dark` class on <html>)
+    // Re-resolve the color only when the theme changes (not every frame).
     const mo = new MutationObserver(() => {
       resolveColor()
-      draw()
     })
     mo.observe(document.documentElement, {
       attributes: true,
@@ -234,6 +240,12 @@ export function Particles({
     })
 
     return () => {
+      cancelled = true
+      if ("cancelIdleCallback" in window) {
+        ;(window as unknown as { cancelIdleCallback: (id: number) => void }).cancelIdleCallback(idleId)
+      } else {
+        clearTimeout(idleId)
+      }
       stop()
       ro.disconnect()
       mo.disconnect()

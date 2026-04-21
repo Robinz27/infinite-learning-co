@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { IBM_Plex_Sans_Thai, JetBrains_Mono } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import { ThemeProvider } from "@/components/theme-provider"
+import { Toaster } from "@/components/ui/sonner"
 import "./globals.css"
 
 const sans = IBM_Plex_Sans_Thai({
@@ -111,6 +112,23 @@ export default function RootLayout({
       <body className="font-sans antialiased">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem storageKey="ilc-theme">
           {children}
+          <Toaster
+            position="bottom-center"
+            richColors
+            closeButton
+            expand
+            duration={4000}
+            toastOptions={{
+              classNames: {
+                toast:
+                  "border bg-popover text-popover-foreground shadow-lg rounded-xl text-sm backdrop-blur supports-[backdrop-filter]:bg-popover/90",
+                title: "font-medium",
+                description: "text-muted-foreground",
+                actionButton: "bg-foreground text-background",
+                cancelButton: "bg-muted text-muted-foreground",
+              },
+            }}
+          />
         </ThemeProvider>
         {process.env.NODE_ENV === "production" && <Analytics />}
       </body>

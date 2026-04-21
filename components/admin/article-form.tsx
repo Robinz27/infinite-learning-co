@@ -16,6 +16,8 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Plus, Trash2, ArrowUp, ArrowDown } from "lucide-react"
+import { toast } from "sonner"
+import { friendlyError } from "@/lib/friendly-errors"
 
 type Slide = { title: string; body: string }
 
@@ -36,11 +38,11 @@ export function ArticleForm({
   initial?: ArticleFormValues
   subjects: { id: string; name: string }[]
 }) {
-  const [error, setError] = useState<string | null>(null)
   const [subjectId, setSubjectId] = useState<string>(initial?.subject_id ?? subjects[0]?.id ?? "")
   const [slides, setSlides] = useState<Slide[]>(
     initial?.slides && initial.slides.length > 0 ? initial.slides : [{ title: "", body: "" }],
   )
+  const isEdit = Boolean(initial?.title)
 
   const addSlide = () => setSlides((s) => [...s, { title: "", body: "" }])
   const removeSlide = (i: number) => setSlides((s) => s.filter((_, idx) => idx !== i))
@@ -59,11 +61,19 @@ export function ArticleForm({
   return (
     <form
       action={async (fd) => {
-        setError(null)
         fd.set("subject_id", subjectId)
         fd.set("slides", JSON.stringify(slides))
-        const res = (await action(fd)) as { error?: string | null } | undefined
-        if (res?.error) setError(res.error)
+        const tId = toast.loading(isEdit ? "กำลังบันทึกการแก้ไข..." : "กำลังสร้างบทความ...")
+        try {
+          const res = (await action(fd)) as { error?: string | null } | undefined
+          if (res?.error) {
+            toast.error("บันทึกไม่สำเร็จ", { id: tId, description: friendlyError(res.error) })
+          } else {
+            toast.success(isEdit ? "บันทึกการแก้ไขแล้ว" : "สร้างบทความแล้ว", { id: tId })
+          }
+        } catch (err) {
+          toast.error("บันทึกไม่สำเร็จ", { id: tId, description: friendlyError(err) })
+        }
       }}
     >
       <FieldGroup>
@@ -165,8 +175,6 @@ export function ArticleForm({
           ))}
         </div>
       </div>
-
-      {error && <p className="mt-4 text-sm text-destructive">{error}</p>}
 
       <div className="mt-6 flex gap-2">
         <SubmitButton />

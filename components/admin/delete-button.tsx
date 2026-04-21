@@ -3,6 +3,8 @@
 import { useState, useTransition } from "react"
 import { Button } from "@/components/ui/button"
 import { Trash2, Loader2 } from "lucide-react"
+import { toast } from "sonner"
+import { friendlyError } from "@/lib/friendly-errors"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -29,7 +31,6 @@ export function DeleteButton({
   size?: "sm" | "icon"
 }) {
   const [open, setOpen] = useState(false)
-  const [err, setErr] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
 
   return (
@@ -52,20 +53,24 @@ export function DeleteButton({
           <AlertDialogTitle>{confirmTitle}</AlertDialogTitle>
           <AlertDialogDescription>{confirmDescription}</AlertDialogDescription>
         </AlertDialogHeader>
-        {err && <p className="text-sm text-destructive">{err}</p>}
         <AlertDialogFooter>
           <AlertDialogCancel disabled={pending}>ยกเลิก</AlertDialogCancel>
           <AlertDialogAction
             disabled={pending}
             onClick={(e) => {
               e.preventDefault()
-              setErr(null)
               startTransition(async () => {
-                const res = (await onDelete()) as { error?: string | null } | undefined
-                if (res?.error) {
-                  setErr(res.error)
-                } else {
-                  setOpen(false)
+                const tId = toast.loading("กำลังลบ...")
+                try {
+                  const res = (await onDelete()) as { error?: string | null } | undefined
+                  if (res?.error) {
+                    toast.error("ลบไม่สำเร็จ", { id: tId, description: friendlyError(res.error) })
+                  } else {
+                    toast.success("ลบเรียบร้อยแล้ว", { id: tId })
+                    setOpen(false)
+                  }
+                } catch (err) {
+                  toast.error("ลบไม่สำเร็จ", { id: tId, description: friendlyError(err) })
                 }
               })
             }}

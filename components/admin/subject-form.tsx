@@ -1,6 +1,5 @@
 "use client"
 
-import { useState } from "react"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
@@ -8,6 +7,8 @@ import { Field, FieldGroup } from "@/components/ui/field"
 import { SubmitButton } from "@/components/admin/submit-button"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
+import { toast } from "sonner"
+import { friendlyError } from "@/lib/friendly-errors"
 
 type SubjectFormValues = {
   slug?: string
@@ -23,14 +24,22 @@ export function SubjectForm({
   action: (fd: FormData) => Promise<{ error?: string | null } | void>
   initial?: SubjectFormValues
 }) {
-  const [error, setError] = useState<string | null>(null)
+  const isEdit = Boolean(initial?.slug)
 
   return (
     <form
       action={async (fd) => {
-        setError(null)
-        const res = (await action(fd)) as { error?: string | null } | undefined
-        if (res?.error) setError(res.error)
+        const tId = toast.loading(isEdit ? "กำลังบันทึกการแก้ไข..." : "กำลังสร้างวิชาใหม่...")
+        try {
+          const res = (await action(fd)) as { error?: string | null } | undefined
+          if (res?.error) {
+            toast.error("บันทึกไม่สำเร็จ", { id: tId, description: friendlyError(res.error) })
+          } else {
+            toast.success(isEdit ? "บันทึกการแก้ไขแล้ว" : "สร้างวิชาใหม่แล้ว", { id: tId })
+          }
+        } catch (err) {
+          toast.error("บันทึกไม่สำเร็จ", { id: tId, description: friendlyError(err) })
+        }
       }}
     >
       <FieldGroup>
@@ -70,8 +79,6 @@ export function SubjectForm({
           />
         </Field>
       </FieldGroup>
-
-      {error && <p className="mt-4 text-sm text-destructive">{error}</p>}
 
       <div className="mt-6 flex gap-2">
         <SubmitButton />
