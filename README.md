@@ -1,4 +1,4 @@
-ก# infinite-learning-co
+# infinite-learning-co
 
 This is a [Next.js](https://nextjs.org) project.
 
