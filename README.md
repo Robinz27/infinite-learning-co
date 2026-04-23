@@ -24,3 +24,5 @@ To learn more, take a look at the following resources:
 
 - [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
 - [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+
+https://spu-ac-th.zoom.us/j/5975412793?omn=97983822167
